@@ -55,8 +55,8 @@ export const dummyStoreData = {
     updatedAt: "2025-09-04T09:04:44.273Z",
     user: {
         id: "user_31dOriXqC4TATvc0brIhlYbwwc5",
-        name: "Great Stack",
-        email: "user.greatstack@gmail.com",
+        name: "Kartik Verma",
+        email: "kartikverma88273@gmail.com",
         image: gs_logo,
     }
 }
@@ -274,8 +274,8 @@ export const couponDummyData = [
 
 export const dummyUserData = {
     id: "user_31dQbH27HVtovbs13X2cmqefddM",
-    name: "GreatStack",
-    email: "greatstack@example.com",
+    name: "Kartik",
+    email: "kartikverma88273@gmail.com",
     image: gs_logo,
     cart: {}
 }

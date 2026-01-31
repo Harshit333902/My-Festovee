@@ -1,5 +1,6 @@
+import imagekit from "@/configs/imageKit";
+import prisma from "@/lib/prisma";
 import { getAuth } from "@clerk/nextjs/server";
-import { optimizeImage } from "next/dist/server/image-optimizer";
 import { NextResponse } from "next/server";
 
 // Create the store
