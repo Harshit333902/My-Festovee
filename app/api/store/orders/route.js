@@ -41,11 +41,12 @@ export async function GET(request) {
 
     const orders = await prisma.order.findMany({
       where: { storeId },
+      orderBy: { createdAt: "desc" },
       include: {
         user: true,
         address: true,
         orderItems: { include: { product: true } },
-        orderBy: { createdAt: "desc" },
+        // orderBy: { createdAt: "desc" },
       },
     });
     return NextResponse.json({ orders });
