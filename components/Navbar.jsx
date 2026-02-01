@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { useUser, useClerk, UserButton } from "@clerk/nextjs";
+import { useUser, useClerk, UserButton, Protect } from "@clerk/nextjs";
 import { assets } from "@/assets/assets";
 import Image from "next/image";
 
@@ -36,9 +36,11 @@ const Navbar = () => {
               <span className="text-green-600 text-5xl leading-none">.</span>
             </span>
 
-            <p className="absolute -top-1 -right-7 px-3 py-0.5 rounded-full flex items-center gap-2 text-xs font-semibold text-white bg-green-500">
-              plus
-            </p>
+            <Protect plan='plus'>
+              <p className="absolute top-1 -right-7 px-3 py-0.5 rounded-full flex items-center gap-2 text-xs font-semibold text-white bg-green-500">
+                plus
+              </p>
+            </Protect>
           </Link>
 
           {/* Desktop Menu */}
