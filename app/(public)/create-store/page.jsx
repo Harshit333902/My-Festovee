@@ -42,7 +42,7 @@ export default function CreateStore() {
       if (["approved", "rejected", "pending"].includes(data.status)) {
         setStatus(data.status);
         setAlreadySubmitted(true);
-        switch (key) {
+        switch (data.status) {
           case "approved":
             setMessage(
               "Your store has been approved, you can now add products to your store from dashboard",
@@ -93,15 +93,15 @@ export default function CreateStore() {
         headers: { Authorization: `Bearer ${token}` },
       });
       toast.success(data.message);
-      await fetchSellerStatus()
+      await fetchSellerStatus();
     } catch (error) {
       toast.error(error?.response?.data?.error || error.message);
     }
   };
 
   useEffect(() => {
-    if(user){
-      fetchSellerStatus()
+    if (user) {
+      fetchSellerStatus();
     }
   }, [user]);
 
