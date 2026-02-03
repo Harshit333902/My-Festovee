@@ -144,12 +144,18 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
 
 const Navbar = () => {
   const { user } = useUser();
   const { openSignIn } = useClerk();
   const router = useRouter();
   const cartCount = useSelector((state) => state.cart.total);
+
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <nav className="sticky top-0 z-50 bg-white border-b border-orange-100">
