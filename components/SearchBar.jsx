@@ -60,9 +60,9 @@ export default function SearchBar() {
           submit(query);
         }}
         className="flex items-center gap-5 px-4 py-3 rounded-full border border-slate-300 bg-white
-                   focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-100 transition"
+                   focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-100 transition"
       >
-        <Search size={18} className="text-green-600" />
+        <Search size={18} className="text-orange-600" />
 
         <input
           value={query}

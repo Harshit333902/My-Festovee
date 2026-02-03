@@ -33,12 +33,12 @@
 //             <Image src={assets.logo} alt="" className="w-11 h-auto relative" />
 
 //             <span className="relative top-1.5">
-//               <span className="text-green-600">Fes</span>tovee
-//               <span className="text-green-600 text-5xl leading-none">.</span>
+//               <span className="text-orange-600">Fes</span>tovee
+//               <span className="text-orange-600 text-5xl leading-none">.</span>
 //             </span>
 
 //             <Protect plan="plus">
-//               <p className="absolute top-1 -right-7 px-3 py-0.5 rounded-full flex items-center gap-2 text-xs font-semibold text-white bg-green-500">
+//               <p className="absolute top-1 -right-7 px-3 py-0.5 rounded-full flex items-center gap-2 text-xs font-semibold text-white bg-orange-500">
 //                 plus
 //               </p>
 //             </Protect>
@@ -152,12 +152,10 @@ const Navbar = () => {
   const cartCount = useSelector((state) => state.cart.total);
 
   return (
-    <nav className="sticky top-0 z-50 bg-white border-b">
+    <nav className="sticky top-0 z-50 bg-white border-b border-orange-100">
       <div className="max-w-7xl mx-auto px-4">
-        {/* SINGLE ROW */}
         <div className="flex items-center gap-4 h-16 whitespace-nowrap">
-          {/* LOGO*/}
-
+          {/* LOGO (untouched structure) */}
           <Link
             href="/"
             className="relative flex items-end text-4xl font-semibold text-slate-700"
@@ -165,36 +163,46 @@ const Navbar = () => {
             <Image src={assets.logo} alt="Festovee" className="w-9 h-auto" />
 
             <span className="text-3xl relative top-1.5">
-              <span className="text-3xl text-green-600">Fes</span>tovee
-              <span className="text-green-600 text-4xl leading-none">.</span>
+              <span className="text-[#ea8813ff]">Fes</span>tovee
+              <span className="text-[#ea8813ff] text-4xl leading-none">.</span>
             </span>
 
             <Protect plan="plus">
-              <p className="absolute -top-1 -right-1 px-3 py-0.5 rounded-full text-xs font-semibold text-white bg-green-500">
+              <p className="absolute -top-1 -right-1 px-3 py-0.5 rounded-full text-xs font-semibold text-white bg-[#ea8813ff]">
                 plus
               </p>
             </Protect>
           </Link>
 
           {/* SEARCH */}
-          {/* SEARCH */}
           <div className="flex-1 self-center min-w-0 px-4">
             <SearchBar compact />
           </div>
 
           {/* DESKTOP LINKS */}
-          <div className="hidden lg:flex items-center gap-6 sm:text-lg text-sm text-slate-600">
-            <Link href="/">Home</Link>
-            <Link href="/shop">Shop</Link>
-            <Link href="/">About</Link>
-            <Link href="/">Contact</Link>
+          <div className="hidden lg:flex items-center gap-6 text-sm text-slate-600">
+            <Link className="hover:text-[#ea8813ff]" href="/">
+              Home
+            </Link>
+            <Link className="hover:text-[#ea8813ff]" href="/shop">
+              Shop
+            </Link>
+            <Link className="hover:text-[#ea8813ff]" href="/">
+              About
+            </Link>
+            <Link className="hover:text-[#ea8813ff]" href="/">
+              Contact
+            </Link>
           </div>
 
           {/* CART */}
-          <Link href="/cart" className="relative">
-            <ShoppingCart size={23} className="text-slate-600" />
+          <Link
+            href="/cart"
+            className="relative text-slate-600 hover:text-[#ea8813ff]"
+          >
+            <ShoppingCart size={23} />
             {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 text-[9px] bg-slate-600 text-white rounded-full size-3.5 flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 text-[9px] bg-[#ea8813ff] text-white rounded-full size-3.5 flex items-center justify-center">
                 {cartCount}
               </span>
             )}
@@ -205,7 +213,14 @@ const Navbar = () => {
             <Button
               onClick={openSignIn}
               size="sm"
-              className="bg-indigo-500 hover:bg-indigo-600 text-white rounded-full"
+              className="
+                bg-[#ea8813ff] text-white
+                hover:bg-[#d97706]
+                active:bg-[#c2410c]
+                rounded-full
+                transition
+                hover:scale-103 active:scale-95
+              "
             >
               Login
             </Button>
@@ -221,16 +236,27 @@ const Navbar = () => {
             </UserButton>
           )}
 
-          {/* MOBILE DROPDOWN */}
+          {/* MOBILE MENU */}
           <div className="lg:hidden">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="
+                    text-slate-600
+                    hover:text-[#ea8813ff]
+                    hover:bg-orange-50
+                  "
+                >
                   <Menu size={22} />
                 </Button>
               </DropdownMenuTrigger>
 
-              <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuContent
+                align="end"
+                className="w-40 border-orange-200"
+              >
                 <DropdownMenuItem onClick={() => router.push("/")}>
                   Home
                 </DropdownMenuItem>

@@ -74,7 +74,7 @@ export default function AdminApprove() {
                       { loading: "approving" },
                     )
                   }
-                  className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm"
+                  className="px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm"
                 >
                   Approve
                 </button>

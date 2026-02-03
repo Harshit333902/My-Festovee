@@ -202,8 +202,8 @@
 //               {/* TEXT + BADGE WRAPPER */}
 //               <span className="relative top-1.5 inline-flex items-center">
 //                 <span>
-//                   <span className="text-green-600">Fes</span>tovee
-//                   <span className="text-green-600 text-5xl leading-none">
+//                   <span className="text-orange-600">Fes</span>tovee
+//                   <span className="text-orange-600 text-5xl leading-none">
 //                     .
 //                   </span>
 //                 </span>
@@ -211,7 +211,7 @@
 //                 <Protect plan="plus">
 //                   <span
 //                     className="absolute -top-1.5 -right-7 px-3 py-0.5 rounded-full
-//         text-xs font-semibold text-white bg-green-500
+//         text-xs font-semibold text-white bg-orange-500
 //       "
 //                   >
 //                     plus
@@ -277,11 +277,13 @@ import Image from "next/image";
 import Link from "next/link";
 
 const Footer = () => {
+  const IconStroke = "#d97706";
+
   const MailIcon = () => (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
       <path
         d="M14.6654 4.66699L8.67136 8.48499C8.46796 8.60313 8.23692 8.66536 8.0017 8.66536C7.76647 8.66536 7.53544 8.60313 7.33203 8.48499L1.33203 4.66699M2.66536 2.66699H13.332C14.0684 2.66699 14.6654 3.26395 14.6654 4.00033V12.0003C14.6654 12.7367 14.0684 13.3337 13.332 13.3337H2.66536C1.92898 13.3337 1.33203 12.7367 1.33203 12.0003V4.00033C1.33203 3.26395 1.92898 2.66699 2.66536 2.66699Z"
-        stroke="#90A1B9"
+        stroke={IconStroke}
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -293,7 +295,7 @@ const Footer = () => {
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
       <path
         d="M9.22003 11.045C9.35772 11.1082 9.51283 11.1227 9.65983 11.086C9.80682 11.0493 9.93692 10.9636 10.0287 10.843L10.2654 10.533C10.3896 10.3674 10.5506 10.233 10.7357 10.1404C10.9209 10.0479 11.125 9.99967 11.332 9.99967H13.332C13.6857 9.99967 14.0248 10.1402 14.2748 10.3902C14.5249 10.6402 14.6654 10.9794 14.6654 11.333V13.333C14.6654 13.6866 14.5249 14.0258 14.2748 14.2758C14.0248 14.5259 13.6857 14.6663 13.332 14.6663C10.1494 14.6663 7.09719 13.4021 4.84675 11.1516C2.59631 8.90119 1.33203 5.84894 1.33203 2.66634C1.33203 2.31272 1.47251 1.97358 1.72256 1.72353C1.9726 1.47348 2.31174 1.33301 2.66536 1.33301H4.66536C5.01899 1.33301 5.35812 1.47348 5.60817 1.72353C5.85822 1.97358 5.9987 2.31272 5.9987 2.66634V4.66634C5.9987 4.87333 5.9505 5.07749 5.85793 5.26263C5.76536 5.44777 5.63096 5.60881 5.46536 5.73301L5.15336 5.96701C5.03098 6.06046 4.94471 6.1934 4.90923 6.34324C4.87374 6.49308 4.89122 6.65059 4.9587 6.78901C5.86982 8.63959 7.36831 10.1362 9.22003 11.045Z"
-        stroke="#90A1B9"
+        stroke={IconStroke}
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -305,7 +307,7 @@ const Footer = () => {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
       <path
         d="M12 2a10 10 0 0 0-8.45 15.37L2 22l4.78-1.49A10 10 0 1 0 12 2Z"
-        stroke="#90A1B9"
+        stroke={IconStroke}
         strokeWidth="1.5"
       />
     </svg>
@@ -315,7 +317,7 @@ const Footer = () => {
     <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
       <path
         d="M18.3346 3.33368C18.3346 3.33368 17.7513 5.08368 16.668 6.16701C18.0013 14.5003 8.83464 20.5837 1.66797 15.8337C3.5013 15.917 5.33464 15.3337 6.66797 14.167C2.5013 12.917 0.417969 8.00034 2.5013 4.16701C4.33464 6.33368 7.16797 7.58368 10.0013 7.50034C9.2513 4.00034 13.3346 2.00034 15.8346 4.33368C16.7513 4.33368 18.3346 3.33368 18.3346 3.33368Z"
-        stroke="#90A1B9"
+        stroke={IconStroke}
         strokeWidth="1.5"
       />
     </svg>
@@ -368,11 +370,7 @@ const Footer = () => {
           path: "mailto:info@festovee.com",
           icon: MailIcon,
         },
-        {
-          text: "+91 74044 52903",
-          path: "tel:+917404452903",
-          icon: PhoneIcon,
-        },
+        { text: "+91 74044 52903", path: "tel:+917404452903", icon: PhoneIcon },
         {
           text: "Twitter / X",
           path: "https://x.com/festovee",
@@ -383,69 +381,83 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="mx-6 bg-white ">
-      <hr className="text-slate-300" />
-      <div className="max-w-7xl mx-auto">
-        <div
-          className="grid gap-10 py-10 border-b border-slate-500/30 
-                        grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 
-                        text-sm text-slate-500"
-        >
-          {/* LOGO */}
-          <div className="lg:col-span-2">
-            <Link
-              href="/"
-              className="flex items-end text-4xl font-semibold text-slate-700"
-            >
-              <Image src={assets.logo} alt="Festovee" className="w-11 h-auto" />
-              <span className="relative top-1.5 ml-1">
-                <span>
-                  <span className="text-green-600">Fes</span>tovee
-                  <span className="text-green-600 text-5xl leading-none">
-                    .
-                  </span>
-                </span>
-                <Protect plan="plus">
-                  <span className="absolute -top-2 -right-7 px-3 py-0.5 rounded-full text-xs font-semibold text-white bg-green-500">
-                    plus
-                  </span>
-                </Protect>
-              </span>
-            </Link>
+    <footer className="bg-linear-to-br from-orange-50 via-white to-orange-100">
+      <hr className="border-orange-200/60" />
 
-            <p className="mt-6 max-w-md">
-              Welcome to festovee, your ultimate destination for the latest and
-              smartest gadgets.
-            </p>
+      {/* Content wrapper */}
+      <div className="mx-6">
+        <div className="max-w-7xl mx-auto">
+          <div
+            className="grid gap-10 py-12 border-b border-orange-200/60
+                   grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6
+                   text-sm text-slate-600"
+          >
+            {/* LOGO */}
+            <div className="lg:col-span-2">
+              <Link
+                href="/"
+                className="flex items-end text-4xl font-semibold text-slate-700"
+              >
+                <Image
+                  src={assets.logo}
+                  alt="Festovee"
+                  className="w-9 h-auto"
+                />
+                <span className="text-3xl relative top-1.5 ml-1">
+                  <span>
+                    <span className="text-[#ea8813ff]">Fes</span>tovee
+                    <span className="text-[#ea8813ff] text-5xl leading-none">
+                      .
+                    </span>
+                  </span>
+
+                  <Protect plan="plus">
+                    <span className="absolute top-0 -right-1 px-3 py-0.5 rounded-full text-xs font-semibold text-white bg-[#ea8813ff]">
+                      plus
+                    </span>
+                  </Protect>
+                </span>
+              </Link>
+
+              <p className="mt-6 max-w-md text-slate-600">
+                Welcome to Festovee — your ultimate destination for smart,
+                modern, and future-ready products.
+              </p>
+            </div>
+
+            {/* LINKS */}
+            {linkSections.map((section, index) => (
+              <div key={index}>
+                <h3 className="font-medium text-slate-800 mb-4">
+                  {section.title}
+                </h3>
+                <ul className="space-y-2.5">
+                  {section.links.map((link, i) => (
+                    <li key={i} className="flex items-center gap-2">
+                      {link.icon && <link.icon />}
+                      <Link
+                        href={link.path}
+                        target={
+                          link.path.startsWith("http") ? "_blank" : "_self"
+                        }
+                        className="hover:text-[#ea8813ff] transition-colors"
+                      >
+                        {link.text}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
 
-          {/* LINKS */}
-          {linkSections.map((section, index) => (
-            <div key={index}>
-              <h3 className="font-medium text-slate-700 mb-4">
-                {section.title}
-              </h3>
-              <ul className="space-y-2.5">
-                {section.links.map((link, i) => (
-                  <li key={i} className="flex items-center gap-2">
-                    {link.icon && <link.icon />}
-                    <Link
-                      href={link.path}
-                      target={link.path.startsWith("http") ? "_blank" : "_self"}
-                      className="hover:underline transition"
-                    >
-                      {link.text}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {/* Bottom bar */}
+          <p className="py-4 text-sm text-center text-slate-600">
+            © 2025{" "}
+            <span className="text-[#ea8813ff] font-medium">Festovee</span>. All
+            rights reserved.
+          </p>
         </div>
-
-        <p className="py-4 text-sm text-center text-slate-500">
-          Copyright 2025 © festovee All Rights Reserved.
-        </p>
       </div>
     </footer>
   );

@@ -9,7 +9,7 @@ const OurSpecs = () => {
         visibleButton={false}
         title={
           <>
-            Our <span className="text-green-700">Specifications</span>
+            Our <span className="text-[#ea8813ff]">Specifications</span>
           </>
         }
         description="We offer top-tier service and convenience to ensure your shopping experience is smooth, secure and completely hassle-free."

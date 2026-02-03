@@ -67,7 +67,7 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
           ))}
         </div>
         <textarea
-          className="w-full p-2 border border-gray-300 rounded-md mb-4 focus:outline-none focus:ring-2 focus:ring-green-400"
+          className="w-full p-2 border border-gray-300 rounded-md mb-4 focus:outline-none focus:ring-2 focus:ring-orange-400"
           placeholder="Write your review (optional)"
           rows="4"
           value={review}
@@ -77,7 +77,7 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
           onClick={(e) =>
             toast.promise(handleSubmit(), { loading: "Submitting..." })
           }
-          className="w-full bg-green-500 text-white py-2 rounded-md hover:bg-green-600 transition"
+          className="w-full bg-orange-500 text-white py-2 rounded-md hover:bg-orange-600 transition"
         >
           Submit Rating
         </button>

@@ -7,7 +7,7 @@ const Newsletter = () => {
       <Title
         title={
           <>
-            Join <span className="text-green-700">Newsletter</span>
+            Join <span className="text-[#ea8813ff]">Newsletter</span>
           </>
         }
         description="Subscribe to get exclusive deals, new arrivals, and insider updates delivered straight to your inbox every week."
@@ -19,7 +19,7 @@ const Newsletter = () => {
           type="text"
           placeholder="Enter your email address"
         />
-        <button className="font-medium bg-green-500 text-white px-7 py-3 rounded-full hover:scale-103 active:scale-95 transition">
+        <button className="font-medium bg-[#ea8813ff] text-white px-7 py-3 rounded-full hover:bg-[#d97706] hover:scale-103 active:scale-95 transition">
           Get Updates
         </button>
       </div>
