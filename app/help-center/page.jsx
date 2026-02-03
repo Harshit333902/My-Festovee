@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
+import toast from "react-hot-toast";
 
 export default function HelpCenterPage() {
   return (
@@ -12,8 +13,8 @@ export default function HelpCenterPage() {
             Help Center
           </h1>
           <p className="text-slate-600 max-w-2xl">
-            Get assistance, learn how Festovee works, and find quick solutions
-            to common issues.
+            Get assistance, learn how Festovee works, and contact our support
+            team directly.
           </p>
         </header>
 
@@ -21,93 +22,198 @@ export default function HelpCenterPage() {
         <section className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-14">
           <HelpCard
             title="Getting Started"
-            desc="New to Festovee? Learn how to create an account and begin."
+            desc="Create an account and begin selling or buying."
           />
           <HelpCard
             title="Payments & Billing"
-            desc="Understand payment methods, invoices, and refunds."
+            desc="Invoices, refunds, and payment methods."
           />
           <HelpCard
             title="Orders & Tracking"
-            desc="Track orders, manage deliveries, and resolve issues."
+            desc="Track shipments and manage issues."
           />
           <HelpCard
             title="Account & Security"
-            desc="Manage account details, passwords, and access."
+            desc="Passwords, access, and safety."
           />
           <HelpCard
             title="For Sellers & Factories"
-            desc="Guidance for listings, onboarding, and compliance."
+            desc="Onboarding, listings, compliance."
           />
           <HelpCard
             title="Technical Support"
-            desc="Report bugs, errors, or performance issues."
+            desc="Bugs, errors, and system issues."
           />
         </section>
 
-        {/* Help Sections */}
-        <Section title="Popular Questions">
-          <ul className="space-y-3 text-sm text-slate-600">
-            <li>• How do I register my business on Festovee?</li>
-            <li>• How are payments processed securely?</li>
-            <li>• Can I track my orders in real time?</li>
-            <li>• How do refunds work?</li>
-            <li>• Who do I contact for technical issues?</li>
-          </ul>
+        {/* Contact Form */}
+        <Section title="Contact Support">
+          <ContactForm />
         </Section>
 
-        <Section title="Support Channels">
-          <div className="grid sm:grid-cols-2 gap-6 text-sm">
-            <SupportItem
-              title="Email Support"
-              value="festovee.in@gmail.com"
-              note="Response within 24–48 hours"
-            />
-            <SupportItem
-              title="Phone Support"
-              value="+91 74044 52903"
-              note="Business hours only"
-            />
-          </div>
-        </Section>
-
-        <Section title="Self-Service Resources">
-          <p className="text-sm text-slate-600 mb-3">
-            Prefer solving things yourself? Explore our policy and information
-            pages:
-          </p>
-          <ul className="list-disc ml-6 space-y-2 text-sm text-slate-600">
-            <li>FAQ</li>
-            <li>Terms & Conditions</li>
-            <li>Terms of Use</li>
-            <li>Privacy Policy</li>
-            <li>Refund Policy</li>
-            <li>Safe & Easy Payments</li>
-          </ul>
-        </Section>
-
-        <Section title="Need More Help?">
-          <p className="text-sm text-slate-600">
-            If you couldn’t find what you’re looking for, reach out to our
-            support team. We’re here to help your business move forward.
-          </p>
-        </Section>
-
-        {/* Footer Note */}
+        {/* Footer */}
         <footer className="mt-14 pt-6 border-t border-slate-200 text-sm text-slate-500">
-          © {new Date().getFullYear()} Festovee Help Center — Support built for
-          growing businesses.
+          © {new Date().getFullYear()} Festovee Help Center — Built for growing
+          businesses.
         </footer>
       </div>
     </main>
   );
 }
 
-/* ---------------- Components ---------------- */
+/* ---------------- Contact Form ---------------- */
+
+function ContactForm() {
+  const formRef = useRef(null);
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState(null); // "success" | "error"
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setLoading(true);
+    setStatus(null);
+
+    const formData = new FormData(formRef.current);
+
+    const payload = {
+      name: formData.get("name"),
+      email: formData.get("email"),
+      subject: formData.get("subject"),
+      message: formData.get("message"),
+    };
+
+    try {
+      const res = await fetch("/api/support", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        console.error("Server error:", data);
+        throw new Error(data.error || "Request failed");
+      }
+
+      setStatus("success");
+      formRef.current?.reset();
+
+      toast.success("Email sent successfully!!");
+    } catch (err) {
+      console.error("Client error:", err);
+      setStatus("error");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="bg-white border border-orange-100 rounded-xl p-6 space-y-6"
+    >
+      <div className="grid sm:grid-cols-2 gap-5">
+        <Input
+          label="Your Name"
+          name="name"
+          placeholder="Enter your full name"
+        />
+        <Input
+          label="Email Address"
+          name="email"
+          type="email"
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <Input
+        label="Subject"
+        name="subject"
+        placeholder="What is this regarding?"
+      />
+
+      <div>
+        <label className="block text-sm font-medium text-slate-700 mb-1">
+          Message
+        </label>
+        <textarea
+          name="message"
+          rows={5}
+          required
+          placeholder="Describe your issue or question in detail..."
+          className="w-full rounded-lg border border-orange-200 px-3 py-2 text-sm
+                     focus:border-[#ea8813ff] focus:ring-2 focus:ring-orange-200/50
+                     placeholder:text-slate-400"
+        />
+      </div>
+
+      {/* Actions */}
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          disabled={loading}
+          className="rounded-lg bg-[#ea8813ff] px-6 py-2 text-sm font-medium text-white
+                     hover:bg-[#d97706] active:bg-[#c2410c]
+                     transition transform hover:scale-103 active:scale-95
+                     disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          {loading ? "Sending..." : "Send Message"}
+        </button>
+
+        <button
+          type="reset"
+          className="rounded-lg border border-orange-200 px-6 py-2 text-sm
+                     text-[#ea8813ff] hover:bg-orange-50 transition"
+        >
+          Reset
+        </button>
+      </div>
+
+      {status === "success" && (
+        <p className="text-sm text-green-600">
+          Message sent successfully. Our team will contact you soon.
+        </p>
+      )}
+
+      {status === "error" && (
+        <p className="text-sm text-red-600">
+          Something went wrong. Please try again.
+        </p>
+      )}
+    </form>
+  );
+}
+
+/* ---------------- UI Primitives ---------------- */
+
+function Input({ label, name, type = "text", placeholder }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-slate-700 mb-1">
+        {label}
+      </label>
+      <input
+        name={name}
+        type={type}
+        required
+        placeholder={placeholder}
+        className="w-full rounded-lg border border-orange-200 px-3 py-2 text-sm
+                   focus:border-[#ea8813ff] focus:ring-2 focus:ring-orange-200/50
+                   placeholder:text-slate-400"
+      />
+    </div>
+  );
+}
 
 function HelpCard({ title, desc }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
+    <div
+      className="bg-[#F9FAFB] border border-orange-100 rounded-xl p-5
+                    hover:shadow-lg hover:border-orange-200
+                    transition transform hover:scale-103 active:scale-95"
+    >
       <h3 className="font-medium text-slate-900 mb-1">{title}</h3>
       <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
     </div>
@@ -120,15 +226,5 @@ function Section({ title, children }) {
       <h2 className="text-xl font-semibold text-slate-900 mb-4">{title}</h2>
       {children}
     </section>
-  );
-}
-
-function SupportItem({ title, value, note }) {
-  return (
-    <div className="bg-white border border-slate-200 rounded-lg p-4">
-      <div className="font-medium text-slate-900">{title}</div>
-      <div className="mt-1 text-slate-700">{value}</div>
-      <div className="mt-1 text-xs text-slate-500">{note}</div>
-    </div>
   );
 }
