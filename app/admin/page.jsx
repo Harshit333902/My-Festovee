@@ -1,5 +1,4 @@
 "use client";
-import { dummyAdminDashboardData } from "@/assets/assets";
 import Loading from "@/components/Loading";
 import OrdersAreaChart from "@/components/OrdersAreaChart";
 import { useAuth } from "@clerk/nextjs";
@@ -12,10 +11,10 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function AdminDashboard() {
   const { getToken } = useAuth();
-
   const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || "$";
 
   const [loading, setLoading] = useState(true);
@@ -62,29 +61,35 @@ export default function AdminDashboard() {
   if (loading) return <Loading />;
 
   return (
-    <div className="text-slate-500">
+    <div className="text-slate-500 dark:text-muted-foreground">
       <h1 className="text-2xl">
-        Admin <span className="text-slate-800 font-medium">Dashboard</span>
+        Admin{" "}
+        <span className="text-slate-800 dark:text-foreground font-medium">
+          Dashboard
+        </span>
       </h1>
 
-      {/* Cards */}
+      {/* KPI Cards */}
       <div className="flex flex-wrap gap-5 my-10 mt-4">
         {dashboardCardsData.map((card, index) => (
-          <div
-            key={index}
-            className="flex items-center gap-10 border border-slate-200 p-3 px-6 rounded-lg"
-          >
-            <div className="flex flex-col gap-3 text-xs">
-              <p>{card.title}</p>
-              <b className="text-2xl font-medium text-slate-700">
-                {card.value}
-              </b>
-            </div>
-            <card.icon
-              size={50}
-              className=" w-11 h-11 p-2.5 text-slate-400 bg-slate-100 rounded-full"
-            />
-          </div>
+          <Card key={index} className="border-slate-200 dark:border-border/60">
+            <CardContent className="flex items-center gap-10 px-6 py-4">
+              <div className="flex flex-col gap-3 text-xs">
+                <p className="text-muted-foreground">{card.title}</p>
+                <b className="text-2xl font-medium text-foreground">
+                  {card.value}
+                </b>
+              </div>
+
+              <card.icon
+                size={50}
+                className="
+                  w-11 h-11 p-2.5 rounded-full
+                  bg-muted text-muted-foreground
+                "
+              />
+            </CardContent>
+          </Card>
         ))}
       </div>
 

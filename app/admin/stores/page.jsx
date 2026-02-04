@@ -1,11 +1,11 @@
 "use client";
-import { storesDummyData } from "@/assets/assets";
 import StoreInfo from "@/components/admin/StoreInfo";
 import Loading from "@/components/Loading";
 import { useAuth, useUser } from "@clerk/nextjs";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { Switch } from "@/components/ui/switch";
 
 export default function AdminStores() {
   const { user } = useUser();
@@ -18,9 +18,7 @@ export default function AdminStores() {
     try {
       const token = await getToken();
       const { data } = await axios.get("/api/admin/stores", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
       setStores(data.stores);
     } catch (error) {
@@ -35,11 +33,7 @@ export default function AdminStores() {
       const { data } = await axios.post(
         "/api/admin/toggle-store",
         { storeId },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
+        { headers: { Authorization: `Bearer ${token}` } },
       );
       await fetchStores();
       toast.success(data.message);
@@ -49,15 +43,18 @@ export default function AdminStores() {
   };
 
   useEffect(() => {
-    if (user) {
-      fetchStores();
-    }
+    if (user) fetchStores();
   }, [user]);
 
-  return !loading ? (
-    <div className="text-slate-500 mb-28">
+  if (loading) return <Loading />;
+
+  return (
+    <div className="text-slate-500 dark:text-muted-foreground mb-28">
       <h1 className="text-2xl">
-        Live <span className="text-slate-800 font-medium">Stores</span>
+        Live{" "}
+        <span className="text-slate-800 dark:text-foreground font-medium">
+          Stores
+        </span>
       </h1>
 
       {stores.length ? (
@@ -65,41 +62,41 @@ export default function AdminStores() {
           {stores.map((store) => (
             <div
               key={store.id}
-              className="bg-background border border-slate-200 rounded-lg shadow-sm p-6 flex max-md:flex-col gap-4 md:items-end max-w-4xl"
+              className="
+                bg-border/40
+                border border-slate-200 dark:border-border/60
+                rounded-lg shadow-lg dark:shadow-2xl
+                p-6 flex max-md:flex-col gap-4 md:items-end
+                max-w-4xl
+              "
             >
               {/* Store Info */}
               <StoreInfo store={store} />
 
               {/* Actions */}
               <div className="flex items-center gap-3 pt-2 flex-wrap">
-                <p>Active</p>
-                <label className="relative inline-flex items-center cursor-pointer text-gray-900">
-                  <input
-                    type="checkbox"
-                    className="sr-only peer"
-                    onChange={() =>
-                      toast.promise(toggleIsActive(store.id), {
-                        loading: "Updating data...",
-                      })
-                    }
-                    checked={store.isActive}
-                  />
-                  <div className="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-orange-600 transition-colors duration-200"></div>
-                  <span className="dot absolute left-1 top-1 w-3 h-3 bg-background rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-4"></span>
-                </label>
+                <p className="text-slate-700 dark:text-foreground">Active</p>
+
+                <Switch
+                  checked={store.isActive}
+                  onCheckedChange={() =>
+                    toast.promise(toggleIsActive(store.id), {
+                      loading: "Updating data...",
+                    })
+                  }
+                  className="data-[state=checked]:bg-brand-accent"
+                />
               </div>
             </div>
           ))}
         </div>
       ) : (
         <div className="flex items-center justify-center h-80">
-          <h1 className="text-3xl text-slate-400 font-medium">
+          <h1 className="text-3xl text-slate-400 dark:text-muted-foreground font-medium">
             No stores Available
           </h1>
         </div>
       )}
     </div>
-  ) : (
-    <Loading />
   );
 }

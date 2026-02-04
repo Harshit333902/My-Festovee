@@ -2,8 +2,7 @@
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
-import { DeleteIcon } from "lucide-react";
-import { couponDummyData } from "@/assets/assets";
+import { Trash2 } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
 import axios from "axios";
 
@@ -11,14 +10,12 @@ export default function AdminCoupons() {
   const { getToken } = useAuth();
 
   const [coupons, setCoupons] = useState([]);
-
   const [newCoupon, setNewCoupon] = useState({
     code: "",
     description: "",
     discount: "",
     forNewUser: false,
     forMember: false,
-    isPublic: false,
     expiresAt: new Date(),
   });
 
@@ -38,17 +35,18 @@ export default function AdminCoupons() {
     e.preventDefault();
     try {
       const token = await getToken();
-
-      newCoupon.discount = Number(newCoupon.discount);
-      newCoupon.expiresAt = new Date(newCoupon.expiresAt);
+      const payload = {
+        ...newCoupon,
+        discount: Number(newCoupon.discount),
+        expiresAt: new Date(newCoupon.expiresAt),
+      };
 
       const { data } = await axios.post(
         "/api/admin/coupon",
-        { coupon: newCoupon },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
+        { coupon: payload },
+        { headers: { Authorization: `Bearer ${token}` } },
       );
+
       toast.success(data.message);
       await fetchCoupons();
     } catch (error) {
@@ -56,22 +54,15 @@ export default function AdminCoupons() {
     }
   };
 
-  const handleChange = (e) => {
-    setNewCoupon({ ...newCoupon, [e.target.name]: e.target.value });
-  };
-
   const deleteCoupon = async (code) => {
+    if (!window.confirm("Delete this coupon?")) return;
     try {
-      const confirm = window.confirm(
-        "Are you sure you want to delete this coupon?",
-      );
-      if (!confirm) return;
       const token = await getToken();
       await axios.delete(`/api/admin/coupon?code=${code}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       await fetchCoupons();
-      toast.success("Coupon deleted successfully");
+      toast.success("Coupon deleted");
     } catch (error) {
       toast.error(error?.response?.data?.error || error.message);
     }
@@ -81,162 +72,144 @@ export default function AdminCoupons() {
     fetchCoupons();
   }, []);
 
+  const inputClass =
+    "w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-[#ea8813ff]/30";
+
   return (
-    <div className="text-slate-500 mb-40">
-      {/* Add Coupon */}
+    <div className="mb-40 text-slate-500 dark:text-muted-foreground">
+      {/* ---------------- Add Coupon ---------------- */}
       <form
         onSubmit={(e) =>
           toast.promise(handleAddCoupon(e), { loading: "Adding coupon..." })
         }
-        className="max-w-sm text-sm"
+        className="max-w-sm rounded-lg border border-border bg-background dark:bg-muted/40 p-5"
       >
-        <h2 className="text-2xl">
-          Add <span className="text-slate-800 font-medium">Coupons</span>
+        <h2 className="text-2xl text-foreground mb-3">
+          Add <span className="font-medium">Coupons</span>
         </h2>
-        <div className="flex gap-2 max-sm:flex-col mt-2">
+
+        <div className="flex gap-2 max-sm:flex-col">
           <input
-            type="text"
+            className={inputClass}
             placeholder="Coupon Code"
-            className="w-full mt-2 p-2 border border-slate-200 outline-slate-400 rounded-md"
-            name="code"
             value={newCoupon.code}
-            onChange={handleChange}
+            onChange={(e) =>
+              setNewCoupon({ ...newCoupon, code: e.target.value })
+            }
             required
           />
           <input
             type="number"
-            placeholder="Coupon Discount (%)"
             min={1}
             max={100}
-            className="w-full mt-2 p-2 border border-slate-200 outline-slate-400 rounded-md"
-            name="discount"
+            className={inputClass}
+            placeholder="Discount %"
             value={newCoupon.discount}
-            onChange={handleChange}
+            onChange={(e) =>
+              setNewCoupon({ ...newCoupon, discount: e.target.value })
+            }
             required
           />
         </div>
+
         <input
-          type="text"
-          placeholder="Coupon Description"
-          className="w-full mt-2 p-2 border border-slate-200 outline-slate-400 rounded-md"
-          name="description"
+          className={`${inputClass} mt-2`}
+          placeholder="Description"
           value={newCoupon.description}
-          onChange={handleChange}
+          onChange={(e) =>
+            setNewCoupon({ ...newCoupon, description: e.target.value })
+          }
           required
         />
 
-        <label>
-          <p className="mt-3">Coupon Expiry Date</p>
+        <label className="block mt-3">
+          <p className="mb-1">Expiry Date</p>
           <input
             type="date"
-            placeholder="Coupon Expires At"
-            className="w-full mt-1 p-2 border border-slate-200 outline-slate-400 rounded-md"
-            name="expiresAt"
+            className={inputClass}
             value={format(newCoupon.expiresAt, "yyyy-MM-dd")}
-            onChange={handleChange}
+            onChange={(e) =>
+              setNewCoupon({ ...newCoupon, expiresAt: e.target.value })
+            }
           />
         </label>
 
-        <div className="mt-5">
-          <div className="flex gap-2 mt-3">
-            <label className="relative inline-flex items-center cursor-pointer text-gray-900 gap-3">
+        {/* Toggles */}
+        <div className="mt-4 space-y-2">
+          {[
+            ["For New User", "forNewUser"],
+            ["For Member", "forMember"],
+          ].map(([label, key]) => (
+            <label key={key} className="flex items-center gap-3">
               <input
                 type="checkbox"
-                className="sr-only peer"
-                name="forNewUser"
-                checked={newCoupon.forNewUser}
+                checked={newCoupon[key]}
                 onChange={(e) =>
-                  setNewCoupon({ ...newCoupon, forNewUser: e.target.checked })
+                  setNewCoupon({ ...newCoupon, [key]: e.target.checked })
                 }
+                className="accent-[#ea8813ff]"
               />
-              <div className="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-orange-600 transition-colors duration-200"></div>
-              <span className="dot absolute left-1 top-1 w-4 h-4 bg-background rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></span>
+              <span>{label}</span>
             </label>
-            <p>For New User</p>
-          </div>
-          <div className="flex gap-2 mt-3">
-            <label className="relative inline-flex items-center cursor-pointer text-gray-900 gap-3">
-              <input
-                type="checkbox"
-                className="sr-only peer"
-                name="forMember"
-                checked={newCoupon.forMember}
-                onChange={(e) =>
-                  setNewCoupon({ ...newCoupon, forMember: e.target.checked })
-                }
-              />
-              <div className="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-orange-600 transition-colors duration-200"></div>
-              <span className="dot absolute left-1 top-1 w-4 h-4 bg-background rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></span>
-            </label>
-            <p>For Member</p>
-          </div>
+          ))}
         </div>
-        <button className="mt-4 p-2 px-10 rounded bg-slate-700 text-white active:scale-95 transition">
+
+        <button className="mt-4 w-full rounded-md bg-foreground text-background py-2 hover:bg-[#d97706] transition active:scale-95">
           Add Coupon
         </button>
       </form>
 
-      {/* List Coupons */}
+      {/* ---------------- List Coupons ---------------- */}
       <div className="mt-14">
-        <h2 className="text-2xl">
-          List <span className="text-slate-800 font-medium">Coupons</span>
+        <h2 className="text-2xl text-foreground mb-3">
+          List <span className="font-medium">Coupons</span>
         </h2>
-        <div className="overflow-x-auto mt-4 rounded-lg border border-slate-200 max-w-4xl">
-          <table className="min-w-full bg-background text-sm">
-            <thead className="bg-slate-50">
+
+        <div className="overflow-x-auto max-w-4xl rounded-lg border border-border bg-background dark:bg-muted/40">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/60">
               <tr>
-                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
-                  Code
-                </th>
-                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
-                  Description
-                </th>
-                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
-                  Discount
-                </th>
-                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
-                  Expires At
-                </th>
-                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
-                  New User
-                </th>
-                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
-                  For Member
-                </th>
-                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
-                  Action
-                </th>
+                {[
+                  "Code",
+                  "Description",
+                  "Discount",
+                  "Expires",
+                  "New User",
+                  "Member",
+                  "Action",
+                ].map((h) => (
+                  <th key={h} className="px-4 py-3 text-left font-semibold">
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+
+            <tbody className="divide-y divide-border">
               {coupons.map((coupon) => (
-                <tr key={coupon.code} className="hover:bg-slate-50">
-                  <td className="py-3 px-4 font-medium text-slate-800">
+                <tr key={coupon.code} className="hover:bg-muted/40 transition">
+                  <td className="px-4 py-3 font-medium text-foreground">
                     {coupon.code}
                   </td>
-                  <td className="py-3 px-4 text-slate-800">
-                    {coupon.description}
-                  </td>
-                  <td className="py-3 px-4 text-slate-800">
-                    {coupon.discount}%
-                  </td>
-                  <td className="py-3 px-4 text-slate-800">
+                  <td className="px-4 py-3">{coupon.description}</td>
+                  <td className="px-4 py-3">{coupon.discount}%</td>
+                  <td className="px-4 py-3">
                     {format(coupon.expiresAt, "yyyy-MM-dd")}
                   </td>
-                  <td className="py-3 px-4 text-slate-800">
+                  <td className="px-4 py-3">
                     {coupon.forNewUser ? "Yes" : "No"}
                   </td>
-                  <td className="py-3 px-4 text-slate-800">
+                  <td className="px-4 py-3">
                     {coupon.forMember ? "Yes" : "No"}
                   </td>
-                  <td className="py-3 px-4 text-slate-800">
-                    <DeleteIcon
+                  <td className="px-4 py-3">
+                    <Trash2
                       onClick={() =>
                         toast.promise(deleteCoupon(coupon.code), {
-                          loading: "Deleting coupon...",
+                          loading: "Deleting...",
                         })
                       }
-                      className="w-5 h-5 text-red-500 hover:text-red-800 cursor-pointer"
+                      className="w-5 h-5 text-red-500 hover:text-red-600 cursor-pointer"
                     />
                   </td>
                 </tr>

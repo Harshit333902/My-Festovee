@@ -70,42 +70,38 @@ export default function StoreAddProduct() {
                 }
                 return "AI could not analyze the image";
               },
-              error: (err) => err?.response?.data?.error || error.message,
+              error: (err) =>
+                err?.response?.data?.error || "AI analysis failed",
             },
           );
-        } catch (error) {
-          console.error(error);
-        }
+        } catch {}
       };
     }
   };
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
+    if (!Object.values(images).some(Boolean)) {
+      return toast.error("Please upload at least one image");
+    }
+
     try {
-      if (!images[1] && !images[2] && !images[3] && !images[4]) {
-        return toast.error("Please upload atleast one image");
-      }
       setLoading(true);
 
       const formData = new FormData();
-      formData.append("name", productInfo.name);
-      formData.append("description", productInfo.description);
-      formData.append("mrp", productInfo.mrp);
-      formData.append("price", productInfo.price);
-      formData.append("category", productInfo.category);
+      Object.entries(productInfo).forEach(([k, v]) => formData.append(k, v));
 
-      Object.keys(images).forEach((key) => {
-        images[key] && formData.append("images", images[key]);
-      });
+      Object.values(images).forEach(
+        (img) => img && formData.append("images", img),
+      );
 
       const token = await getToken();
       const { data } = await axios.post("/api/store/product", formData, {
         headers: { Authorization: `Bearer ${token}` },
       });
+
       toast.success(data.message);
 
-      //reset form
       setProductInfo({
         name: "",
         description: "",
@@ -113,9 +109,8 @@ export default function StoreAddProduct() {
         price: 0,
         category: "",
       });
-
-      //reset images
       setImages({ 1: null, 2: null, 3: null, 4: null });
+      setAiUsed(false);
     } catch (error) {
       toast.error(error?.response?.data?.error || error.message);
     } finally {
@@ -123,25 +118,35 @@ export default function StoreAddProduct() {
     }
   };
 
+  const inputClass =
+    "w-full max-w-sm rounded-md border border-slate-200 dark:border-border bg-background dark:bg-muted/40 px-4 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-[#ea8813ff]/30";
+
   return (
     <form
       onSubmit={(e) =>
         toast.promise(onSubmitHandler(e), { loading: "Adding Product..." })
       }
-      className="text-slate-500 mb-28"
+      className="mb-28 text-slate-500 dark:text-muted-foreground"
     >
-      <h1 className="text-2xl">
-        Add New <span className="text-slate-800 font-medium">Products</span>
+      <h1 className="text-2xl text-slate-800 dark:text-foreground">
+        Add New <span className="font-medium">Products</span>
       </h1>
+
       <p className="mt-7">Product Images</p>
 
-      <div htmlFor="" className="flex gap-3 mt-4">
+      <div className="flex gap-3 mt-4">
         {Object.keys(images).map((key) => (
           <label key={key} htmlFor={`images${key}`}>
             <Image
               width={300}
               height={300}
-              className="h-15 w-auto border border-slate-200 rounded cursor-pointer"
+              className="
+                h-15 w-auto
+                rounded
+                border border-slate-200 dark:border-border
+                bg-background dark:bg-muted/40
+                cursor-pointer
+              "
               src={
                 images[key]
                   ? URL.createObjectURL(images[key])
@@ -160,82 +165,82 @@ export default function StoreAddProduct() {
         ))}
       </div>
 
-      <label htmlFor="" className="flex flex-col gap-2 my-6 ">
+      <label className="flex flex-col gap-2 my-6">
         Name
         <input
-          type="text"
           name="name"
-          onChange={onChangeHandler}
           value={productInfo.name}
+          onChange={onChangeHandler}
           placeholder="Enter product name"
-          className="w-full max-w-sm p-2 px-4 outline-none border border-slate-200 rounded"
+          className={inputClass}
           required
         />
       </label>
 
-      <label htmlFor="" className="flex flex-col gap-2 my-6 ">
+      <label className="flex flex-col gap-2 my-6">
         Description
         <textarea
           name="description"
-          onChange={onChangeHandler}
           value={productInfo.description}
-          placeholder="Enter product description"
+          onChange={onChangeHandler}
           rows={5}
-          className="w-full max-w-sm p-2 px-4 outline-none border border-slate-200 rounded resize-none"
+          placeholder="Enter product description"
+          className={`${inputClass} resize-none`}
           required
         />
       </label>
 
       <div className="flex gap-5">
-        <label htmlFor="" className="flex flex-col gap-2 ">
+        <label className="flex flex-col gap-2">
           Actual Price ($)
           <input
             type="number"
             name="mrp"
-            onChange={onChangeHandler}
             value={productInfo.mrp}
-            placeholder="0"
-            rows={5}
-            className="w-full max-w-45 p-2 px-4 outline-none border border-slate-200 rounded resize-none"
+            onChange={onChangeHandler}
+            className={inputClass}
             required
           />
         </label>
-        <label htmlFor="" className="flex flex-col gap-2 ">
+
+        <label className="flex flex-col gap-2">
           Offer Price ($)
           <input
             type="number"
             name="price"
-            onChange={onChangeHandler}
             value={productInfo.price}
-            placeholder="0"
-            rows={5}
-            className="w-full max-w-45 p-2 px-4 outline-none border border-slate-200 rounded resize-none"
+            onChange={onChangeHandler}
+            className={inputClass}
             required
           />
         </label>
       </div>
 
       <select
+        value={productInfo.category}
         onChange={(e) =>
           setProductInfo({ ...productInfo, category: e.target.value })
         }
-        value={productInfo.category}
-        className="w-full max-w-sm p-2 px-4 my-6 outline-none border border-slate-200 rounded"
+        className={`${inputClass} my-6`}
         required
       >
         <option value="">Select a category</option>
-        {categories.map((category) => (
-          <option key={category} value={category}>
-            {category}
+        {categories.map((c) => (
+          <option key={c} value={c}>
+            {c}
           </option>
         ))}
       </select>
 
-      <br />
-
       <button
         disabled={loading}
-        className="bg-slate-800 text-white px-6 mt-7 py-2 hover:bg-slate-900 rounded transition"
+        className="
+          mt-8 ml-4 px-5 py-1 rounded
+          bg-foreground text-background
+          hover:bg-[#d97706]
+          transition active:scale-95
+          disabled:opacity-60
+        "
       >
         Add Product
       </button>

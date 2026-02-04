@@ -4,6 +4,12 @@ import Loading from "@/components/Loading";
 import { useAuth } from "@clerk/nextjs";
 import axios from "axios";
 import toast from "react-hot-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function StoreOrders() {
   const [orders, setOrders] = useState([]);
@@ -17,9 +23,7 @@ export default function StoreOrders() {
     try {
       const token = await getToken();
       const { data } = await axios.get("/api/store/orders", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
       setOrders(data.orders);
     } catch (error) {
@@ -35,11 +39,7 @@ export default function StoreOrders() {
       await axios.post(
         "/api/store/orders",
         { orderId, status },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
+        { headers: { Authorization: `Bearer ${token}` } },
       );
       setOrders((prev) =>
         prev.map((order) =>
@@ -52,16 +52,6 @@ export default function StoreOrders() {
     }
   };
 
-  const openModal = (order) => {
-    setSelectedOrder(order);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setSelectedOrder(null);
-    setIsModalOpen(false);
-  };
-
   useEffect(() => {
     fetchOrders();
   }, []);
@@ -70,15 +60,19 @@ export default function StoreOrders() {
 
   return (
     <>
-      <h1 className="text-2xl text-slate-500 mb-5">
-        Store <span className="text-slate-800 font-medium">Orders</span>
+      <h1 className="text-2xl text-slate-500 dark:text-muted-foreground mb-5">
+        Store{" "}
+        <span className="text-slate-800 dark:text-foreground font-medium">
+          Orders
+        </span>
       </h1>
+
       {orders.length === 0 ? (
-        <p>No orders found</p>
+        <p className="text-muted-foreground">No orders found</p>
       ) : (
-        <div className="overflow-x-auto max-w-4xl rounded-md shadow border border-gray-200">
-          <table className="w-full text-sm text-left text-gray-600">
-            <thead className="bg-gray-50 text-gray-700 text-xs uppercase tracking-wider">
+        <div className="overflow-x-auto max-w-4xl rounded-md border border-slate-200 dark:border-border/60 bg-background">
+          <table className="w-full text-sm text-left text-slate-600 dark:text-muted-foreground">
+            <thead className="bg-slate-50 dark:bg-muted text-xs uppercase">
               <tr>
                 {[
                   "Sr. No.",
@@ -88,29 +82,33 @@ export default function StoreOrders() {
                   "Coupon",
                   "Status",
                   "Date",
-                ].map((heading, i) => (
+                ].map((h, i) => (
                   <th key={i} className="px-4 py-3">
-                    {heading}
+                    {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+
+            <tbody className="divide-y divide-slate-200 dark:divide-border/60">
               {orders.map((order, index) => (
                 <tr
                   key={order.id}
-                  className="hover:bg-gray-50 transition-colors duration-150 cursor-pointer"
-                  onClick={() => openModal(order)}
+                  onClick={() => {
+                    setSelectedOrder(order);
+                    setIsModalOpen(true);
+                  }}
+                  className="cursor-pointer hover:bg-slate-50 dark:hover:bg-muted/50"
                 >
-                  <td className="pl-6 text-orange-600">{index + 1}</td>
+                  <td className="pl-6 text-brand-accent">{index + 1}</td>
                   <td className="px-4 py-3">{order.user?.name}</td>
-                  <td className="px-4 py-3 font-medium text-slate-800">
+                  <td className="px-4 py-3 font-medium text-slate-800 dark:text-foreground">
                     ${order.total}
                   </td>
                   <td className="px-4 py-3">{order.paymentMethod}</td>
                   <td className="px-4 py-3">
                     {order.isCouponUsed ? (
-                      <span className="bg-orange-100 text-orange-700 text-xs px-2 py-1 rounded-full">
+                      <span className="bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-400 text-xs px-2 py-1 rounded-full">
                         {order.coupon?.code}
                       </span>
                     ) : (
@@ -119,16 +117,18 @@ export default function StoreOrders() {
                   </td>
                   <td
                     className="px-4 py-3"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                    }}
+                    onClick={(e) => e.stopPropagation()}
                   >
                     <select
                       value={order.status}
                       onChange={(e) =>
                         updateOrderStatus(order.id, e.target.value)
                       }
-                      className="border-gray-300 rounded-md text-sm focus:ring focus:ring-blue-200"
+                      className="
+                        rounded-md border border-slate-300 dark:border-border
+                        bg-background text-sm
+                        focus:ring-2 focus:ring-brand-accent/30
+                      "
                     >
                       <option value="ORDER_PLACED">ORDER_PLACED</option>
                       <option value="PROCESSING">PROCESSING</option>
@@ -136,7 +136,7 @@ export default function StoreOrders() {
                       <option value="DELIVERED">DELIVERED</option>
                     </select>
                   </td>
-                  <td className="px-4 py-3 text-gray-500">
+                  <td className="px-4 py-3 text-slate-500 dark:text-muted-foreground">
                     {new Date(order.createdAt).toLocaleString()}
                   </td>
                 </tr>
@@ -146,106 +146,70 @@ export default function StoreOrders() {
         </div>
       )}
 
-      {/* Modal */}
-      {isModalOpen && selectedOrder && (
-        <div
-          onClick={closeModal}
-          className="fixed inset-0 flex items-center justify-center bg-black/50 text-slate-700 text-sm backdrop-blur-xs z-50"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-background rounded-lg shadow-lg max-w-2xl w-full p-6 relative"
-          >
-            <h2 className="text-xl font-semibold text-slate-900 mb-4 text-center">
-              Order Details
-            </h2>
+      {/* Dialog */}
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Order Details</DialogTitle>
+          </DialogHeader>
 
-            {/* Customer Details */}
-            <div className="mb-4">
-              <h3 className="font-semibold mb-2">Customer Details</h3>
-              <p>
-                <span className="text-orange-700">Name:</span>{" "}
-                {selectedOrder.user?.name}
-              </p>
-              <p>
-                <span className="text-orange-700">Email:</span>{" "}
-                {selectedOrder.user?.email}
-              </p>
-              <p>
-                <span className="text-orange-700">Phone:</span>{" "}
-                {selectedOrder.address?.phone}
-              </p>
-              <p>
-                <span className="text-orange-700">Address:</span>{" "}
-                {`${selectedOrder.address?.street}, ${selectedOrder.address?.city}, ${selectedOrder.address?.state}, ${selectedOrder.address?.zip}, ${selectedOrder.address?.country}`}
-              </p>
-            </div>
+          {selectedOrder && (
+            <div className="space-y-4 text-sm text-muted-foreground">
+              <Section title="Customer">
+                <p>Name: {selectedOrder.user?.name}</p>
+                <p>Email: {selectedOrder.user?.email}</p>
+                <p>Phone: {selectedOrder.address?.phone}</p>
+                <p>
+                  Address:{" "}
+                  {`${selectedOrder.address?.street}, ${selectedOrder.address?.city}, ${selectedOrder.address?.state}, ${selectedOrder.address?.zip}, ${selectedOrder.address?.country}`}
+                </p>
+              </Section>
 
-            {/* Products */}
-            <div className="mb-4">
-              <h3 className="font-semibold mb-2">Products</h3>
-              <div className="space-y-2">
+              <Section title="Products">
                 {selectedOrder.orderItems.map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-4 border border-slate-100 shadow rounded p-2"
+                    className="flex gap-4 border border-border/60 rounded p-2"
                   >
                     <img
                       src={
                         item.product.images?.[0].src || item.product.images?.[0]
                       }
-                      alt={item.product?.name}
-                      className="w-16 h-16 object-cover rounded"
+                      className="w-16 h-16 rounded object-cover"
                     />
-                    <div className="flex-1">
-                      <p className="text-slate-800">{item.product?.name}</p>
+                    <div>
+                      <p className="text-foreground">{item.product?.name}</p>
                       <p>Qty: {item.quantity}</p>
                       <p>Price: ${item.price}</p>
                     </div>
                   </div>
                 ))}
-              </div>
-            </div>
+              </Section>
 
-            {/* Payment & Status */}
-            <div className="mb-4">
-              <p>
-                <span className="text-orange-700">Payment Method:</span>{" "}
-                {selectedOrder.paymentMethod}
-              </p>
-              <p>
-                <span className="text-orange-700">Paid:</span>{" "}
-                {selectedOrder.isPaid ? "Yes" : "No"}
-              </p>
-              {selectedOrder.isCouponUsed && (
-                <p>
-                  <span className="text-orange-700">Coupon:</span>{" "}
-                  {selectedOrder.coupon.code} ({selectedOrder.coupon.discount}%
-                  off)
-                </p>
-              )}
-              <p>
-                <span className="text-orange-700">Status:</span>{" "}
-                {selectedOrder.status}
-              </p>
-              <p>
-                <span className="text-orange-700">Order Date:</span>{" "}
-                {new Date(selectedOrder.createdAt).toLocaleString()}
-              </p>
+              <Section title="Payment">
+                <p>Method: {selectedOrder.paymentMethod}</p>
+                <p>Paid: {selectedOrder.isPaid ? "Yes" : "No"}</p>
+                {selectedOrder.isCouponUsed && (
+                  <p>
+                    Coupon: {selectedOrder.coupon.code} (
+                    {selectedOrder.coupon.discount}%)
+                  </p>
+                )}
+                <p>Status: {selectedOrder.status}</p>
+              </Section>
             </div>
-
-            {/* Actions */}
-            <div className="flex justify-end">
-              <button
-                onClick={closeModal}
-                className="px-4 py-2 bg-slate-200 rounded hover:bg-slate-300"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          )}
+        </DialogContent>
+      </Dialog>
     </>
+  );
+}
+
+function Section({ title, children }) {
+  return (
+    <div>
+      <h3 className="font-semibold text-foreground mb-2">{title}</h3>
+      <div className="space-y-1">{children}</div>
+    </div>
   );
 }

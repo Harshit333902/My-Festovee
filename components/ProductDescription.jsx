@@ -178,13 +178,13 @@ const ProductDescription = ({ product }) => {
         <Image
           src={product.store.logo}
           alt={product.store.name}
-          className="size-11 rounded-full ring-1 ring-orange-200"
+          className="size-11 rounded-full ring-1 ring-orange-200 dark:ring-[#fbf9f7] hover:scale-103 active:scale-95"
           width={100}
           height={100}
         />
 
         <div>
-          <p className="font-medium text-slate-700">
+          <p className="font-medium text-slate-700 dark:text-[#fbf9f7]">
             Product by {product.store.name}
           </p>
 

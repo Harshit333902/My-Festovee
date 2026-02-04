@@ -1,8 +1,7 @@
 "use client";
 
-import { Star } from "lucide-react";
+import { Star, XIcon } from "lucide-react";
 import React, { useState } from "react";
-import { XIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "@clerk/nextjs";
 import { useDispatch } from "react-redux";
@@ -17,11 +16,11 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
   const [review, setReview] = useState("");
 
   const handleSubmit = async () => {
-    if (rating < 0 || rating > 5) {
+    if (rating <= 0 || rating > 5) {
       return toast("Please select a rating");
     }
     if (review.length < 5) {
-      return toast("write a short review");
+      return toast("Write a short review");
     }
 
     try {
@@ -36,6 +35,7 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
         },
         { headers: { Authorization: `Bearer ${token}` } },
       );
+
       dispatch(addRating(data.rating));
       toast.success(data.message);
     } catch (error) {
@@ -46,38 +46,75 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-120 flex items-center justify-center bg-black/10">
-      <div className="bg-background p-8 rounded-lg shadow-lg w-96 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+      <div
+        className="
+          relative w-96 rounded-lg p-8
+          bg-background dark:bg-muted/40
+          border border-border
+          shadow-xl
+          text-foreground
+        "
+      >
+        {/* Close */}
         <button
           onClick={() => setRatingModal(null)}
-          className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
+          className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition"
         >
           <XIcon size={20} />
         </button>
-        <h2 className="text-xl font-medium text-muted-foreground mb-4">
-          Rate Product
-        </h2>
-        <div className="flex items-center justify-center mb-4">
+
+        <h2 className="text-xl font-medium mb-4 text-center">Rate Product</h2>
+
+        {/* Stars */}
+        <div className="flex items-center justify-center mb-4 gap-1">
           {Array.from({ length: 5 }, (_, i) => (
             <Star
               key={i}
-              className={`size-8 cursor-pointer ${rating > i ? "text-yellow-500 fill-current" : "text-gray-300"}`}
               onClick={() => setRating(i + 1)}
+              className={`
+                size-8 cursor-pointer transition
+                ${
+                  rating > i
+                    ? "text-yellow-400 fill-yellow-400"
+                    : "text-muted-foreground"
+                }
+              `}
             />
           ))}
         </div>
+
+        {/* Review */}
         <textarea
-          className="w-full p-2 border border-gray-300 rounded-md mb-4 focus:outline-none focus:ring-2 focus:ring-orange-400"
+          className="
+            w-full rounded-md p-2 mb-4 text-sm
+            bg-background dark:bg-muted
+            border border-border
+            text-foreground
+            placeholder:text-muted-foreground
+            focus:outline-none
+            focus:border-[#ea8813ff]
+            focus:ring-2 focus:ring-orange-200/40
+          "
           placeholder="Write your review (optional)"
-          rows="4"
+          rows={4}
           value={review}
           onChange={(e) => setReview(e.target.value)}
-        ></textarea>
+        />
+
+        {/* Submit */}
         <button
-          onClick={(e) =>
+          onClick={() =>
             toast.promise(handleSubmit(), { loading: "Submitting..." })
           }
-          className="w-full bg-orange-500 text-white py-2 rounded-md hover:bg-orange-600 transition"
+          className="
+            w-full rounded-md py-2 font-medium
+            bg-primary text-white
+            hover:bg-[#d97706]
+            active:bg-[#c2410c]
+            transition
+            active:scale-95
+          "
         >
           Submit Rating
         </button>

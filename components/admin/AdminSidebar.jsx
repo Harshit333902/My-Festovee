@@ -1,45 +1,115 @@
-'use client'
+"use client";
 
-import { usePathname } from "next/navigation"
-import { HomeIcon, ShieldCheckIcon, StoreIcon, TicketPercentIcon } from "lucide-react"
-import Image from "next/image"
-import Link from "next/link"
-import { assets } from "@/assets/assets"
-import { useUser } from "@clerk/nextjs"
+import { usePathname } from "next/navigation";
+import {
+  HomeIcon,
+  ShieldCheckIcon,
+  StoreIcon,
+  TicketPercentIcon,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useUser } from "@clerk/nextjs";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
 const AdminSidebar = () => {
+  const { user } = useUser();
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
 
-    const {user} = useUser()
+  if (!user) return null;
 
-    const pathname = usePathname()
+  const sidebarLinks = [
+    { name: "Dashboard", href: "/admin", icon: HomeIcon },
+    { name: "Stores", href: "/admin/stores", icon: StoreIcon },
+    { name: "Approve Store", href: "/admin/approve", icon: ShieldCheckIcon },
+    { name: "Coupons", href: "/admin/coupons", icon: TicketPercentIcon },
+  ];
 
-    const sidebarLinks = [
-        { name: 'Dashboard', href: '/admin', icon: HomeIcon },
-        { name: 'Stores', href: '/admin/stores', icon: StoreIcon },
-        { name: 'Approve Store', href: '/admin/approve', icon: ShieldCheckIcon },
-        { name: 'Coupons', href: '/admin/coupons', icon: TicketPercentIcon  },
-    ]
+  return (
+    <aside
+      className={`
+        relative h-full
+        border-r border-slate-200 dark:border-border/60
+        bg-background
+        transition-all duration-300 ease-in-out
+        ${collapsed ? "w-16" : "w-60"}
+      `}
+    >
+      {/* Collapse Toggle */}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => setCollapsed(!collapsed)}
+        className="
+          absolute -right-3 top-6 z-10
+          h-7 w-7 rounded-full
+          bg-background border border-border
+          shadow-sm
+          hover:bg-muted
+        "
+      >
+        {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+      </Button>
 
-    return user && (
-        <div className="inline-flex h-full flex-col gap-5 border-r border-slate-200 sm:min-w-60">
-            <div className="flex flex-col gap-3 justify-center items-center pt-8 max-sm:hidden">
-                <Image className="w-14 h-14 rounded-full" src={user.imageUrl} alt="" width={80} height={80} />
-                <p className="text-slate-700">{user.fullName}</p>
-            </div>
+      {/* Admin Info */}
+      <div className="flex flex-col items-center gap-3 pt-8 px-3">
+        <Image
+          src={user.imageUrl}
+          alt=""
+          width={56}
+          height={56}
+          className="rounded-full shadow-md"
+        />
 
-            <div className="max-sm:mt-6">
-                {
-                    sidebarLinks.map((link, index) => (
-                        <Link key={index} href={link.href} className={`relative flex items-center gap-3 text-slate-500 hover:bg-slate-50 p-2.5 transition ${pathname === link.href && 'bg-slate-100 sm:text-muted-foreground'}`}>
-                            <link.icon size={18} className="sm:ml-5" />
-                            <p className="max-sm:hidden">{link.name}</p>
-                            {pathname === link.href && <span className="absolute bg-orange-500 right-0 top-1.5 bottom-1.5 w-1 sm:w-1.5 rounded-l"></span>}
-                        </Link>
-                    ))
-                }
-            </div>
-        </div>
-    )
-}
+        {!collapsed && (
+          <p className="text-slate-700 dark:text-foreground font-medium text-sm text-center">
+            {user.fullName}
+          </p>
+        )}
+      </div>
 
-export default AdminSidebar
+      {/* Navigation */}
+      <nav className="mt-8 space-y-1">
+        {sidebarLinks.map((link, index) => {
+          const active = pathname === link.href;
+
+          return (
+            <Link key={index} href={link.href}>
+              <Button
+                variant="ghost"
+                className={`
+                  relative w-full rounded-none
+                  justify-${collapsed ? "center" : "start"}
+                  gap-3 px-3
+                  text-slate-500 dark:text-muted-foreground
+                  hover:bg-slate-50 dark:hover:bg-muted
+                  ${active && "bg-slate-100 dark:bg-muted"}
+                `}
+              >
+                <link.icon size={18} />
+
+                {!collapsed && <span className="text-sm">{link.name}</span>}
+
+                {active && (
+                  <span
+                    className="
+                      absolute right-0 top-1.5 bottom-1.5
+                      w-1 sm:w-1.5 rounded-l
+                      bg-brand-accent
+                    "
+                  />
+                )}
+              </Button>
+            </Link>
+          );
+        })}
+      </nav>
+    </aside>
+  );
+};
+
+export default AdminSidebar;

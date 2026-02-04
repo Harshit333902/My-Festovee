@@ -7,3 +7,5 @@ cream - #FBF9F7
 
 
 hovers - #d97706
+
+hover:scale-103 active:scale-95
