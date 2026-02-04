@@ -4,14 +4,37 @@ import React from "react";
 
 export default function SafePaymentsPolicy() {
   return (
-    <main className="min-h-screen bg-linear-to-b from-slate-100 to-slate-50 px-4 py-12 font-[Inter,Poppins,system-ui] text-slate-800">
-      <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+    <main
+      className="
+        min-h-screen
+        bg-linear-to-b from-slate-100 to-slate-50
+        dark:from-transparent dark:to-transparent dark:bg-background
+        px-4 py-12
+        text-slate-800 dark:text-foreground
+      "
+    >
+      <div
+        className="
+          max-w-5xl mx-auto
+          bg-background
+          rounded-2xl
+          shadow-md dark:shadow-none
+          border border-slate-200 dark:border-border/60
+          overflow-hidden
+        "
+      >
         {/* Header */}
-        <div className="px-6 md:px-10 py-8 border-b border-slate-200 bg-slate-50">
-          <h1 className="text-3xl md:text-4xl font-bold text-center text-slate-900">
+        <div
+          className="
+            px-6 md:px-10 py-8
+            border-b border-slate-200 dark:border-border/60
+            bg-slate-50 dark:bg-card
+          "
+        >
+          <h1 className="text-3xl md:text-4xl font-bold text-center text-slate-900 dark:text-foreground">
             Safe & Easy Payments Policy
           </h1>
-          <p className="mt-3 text-sm text-center text-slate-500">
+          <p className="mt-3 text-sm text-center text-slate-500 dark:text-muted-foreground">
             Festovee Private Limited
           </p>
         </div>
@@ -141,18 +164,20 @@ export default function SafePaymentsPolicy() {
 
 function Section({ title, children }) {
   return (
-    <section className="pt-6 border-t border-slate-200">
-      <h2 className="text-lg md:text-xl font-semibold text-slate-900 mb-3">
+    <section className="pt-6 border-t border-slate-200 dark:border-border/60">
+      <h2 className="text-lg md:text-xl font-semibold text-slate-900 dark:text-foreground mb-3">
         {title}
       </h2>
-      <div className="space-y-2 leading-relaxed text-slate-700">{children}</div>
+      <div className="space-y-2 leading-relaxed text-slate-700 dark:text-muted-foreground">
+        {children}
+      </div>
     </section>
   );
 }
 
 function List({ items }) {
   return (
-    <ul className="list-disc pl-6 space-y-2 text-slate-700">
+    <ul className="list-disc pl-6 space-y-2 text-slate-700 dark:text-muted-foreground">
       {items.map((item, index) => (
         <li key={index}>{item}</li>
       ))}

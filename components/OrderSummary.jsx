@@ -88,7 +88,7 @@ const OrderSummary = ({ totalPrice, items }) => {
 
   return (
     <div className="w-full max-w-lg lg:max-w-85 bg-slate-50/30 border border-slate-200 text-slate-500 text-sm rounded-xl p-7">
-      <h2 className="text-xl font-medium text-slate-600">Payment Summary</h2>
+      <h2 className="text-xl font-medium text-muted-foreground">Payment Summary</h2>
       <p className="text-slate-400 text-xs my-4">Payment Method</p>
       <div className="flex gap-2 items-center">
         <input
@@ -148,7 +148,7 @@ const OrderSummary = ({ totalPrice, items }) => {
               </select>
             )}
             <button
-              className="flex items-center gap-1 text-slate-600 mt-1"
+              className="flex items-center gap-1 text-muted-foreground mt-1"
               onClick={() => setShowAddressModal(true)}
             >
               Add Address <PlusIcon size={18} />

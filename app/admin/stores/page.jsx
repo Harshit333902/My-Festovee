@@ -65,7 +65,7 @@ export default function AdminStores() {
           {stores.map((store) => (
             <div
               key={store.id}
-              className="bg-white border border-slate-200 rounded-lg shadow-sm p-6 flex max-md:flex-col gap-4 md:items-end max-w-4xl"
+              className="bg-background border border-slate-200 rounded-lg shadow-sm p-6 flex max-md:flex-col gap-4 md:items-end max-w-4xl"
             >
               {/* Store Info */}
               <StoreInfo store={store} />
@@ -85,7 +85,7 @@ export default function AdminStores() {
                     checked={store.isActive}
                   />
                   <div className="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-orange-600 transition-colors duration-200"></div>
-                  <span className="dot absolute left-1 top-1 w-3 h-3 bg-white rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-4"></span>
+                  <span className="dot absolute left-1 top-1 w-3 h-3 bg-background rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-4"></span>
                 </label>
               </div>
             </div>

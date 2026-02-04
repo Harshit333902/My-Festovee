@@ -103,7 +103,7 @@ export default function StoreManageProducts() {
                   {product.name}
                 </div>
               </td>
-              <td className="px-4 py-3 max-w-md text-slate-600 hidden md:table-cell truncate">
+              <td className="px-4 py-3 max-w-md text-muted-foreground hidden md:table-cell truncate">
                 {product.description}
               </td>
               <td className="px-4 py-3 hidden md:table-cell">
@@ -125,7 +125,7 @@ export default function StoreManageProducts() {
                     checked={product.inStock}
                   />
                   <div className="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-orange-600 transition-colors duration-200"></div>
-                  <span className="dot absolute left-1 top-1 w-3 h-3 bg-white rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-4"></span>
+                  <span className="dot absolute left-1 top-1 w-3 h-3 bg-background rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-4"></span>
                 </label>
               </td>
             </tr>

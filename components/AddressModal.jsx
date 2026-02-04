@@ -57,7 +57,7 @@ const AddressModal = ({ setShowAddressModal }) => {
       onSubmit={(e) =>
         toast.promise(handleSubmit(e), { loading: "Adding Address..." })
       }
-      className="fixed inset-0 z-50 bg-white/60 backdrop-blur h-screen flex items-center justify-center"
+      className="fixed inset-0 z-50 bg-background/60 backdrop-blur h-screen flex items-center justify-center"
     >
       <div className="flex flex-col gap-5 text-slate-700 w-full max-w-sm mx-6">
         <h2 className="text-3xl ">

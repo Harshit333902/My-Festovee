@@ -8,7 +8,7 @@
 //   const [selectedTab, setSelectedTab] = useState("Description");
 
 //   return (
-//     <div className="my-18 text-sm text-slate-600">
+//     <div className="my-18 text-sm text-muted-foreground">
 //       {/* Tabs */}
 //       <div className="flex border-b border-slate-200 mb-6 max-w-2xl">
 //         {["Description", "Reviews"].map((tab, index) => (
@@ -73,7 +73,7 @@
 //           height={100}
 //         />
 //         <div>
-//           <p className="font-medium text-slate-600">
+//           <p className="font-medium text-muted-foreground">
 //             Product by {product.store.name}
 //           </p>
 //           <Link
@@ -101,9 +101,9 @@ const ProductDescription = ({ product }) => {
   const [selectedTab, setSelectedTab] = useState("Description");
 
   return (
-    <div className="my-18 text-sm text-slate-600">
+    <div className="my-18 text-sm text-muted-foreground">
       {/* Tabs */}
-      <div className="flex border-b border-orange-200 mb-6 max-w-2xl">
+      <div className="flex border-b border-border mb-6 max-w-2xl">
         {["Description", "Reviews"].map((tab) => (
           <button
             key={tab}
@@ -124,7 +124,7 @@ const ProductDescription = ({ product }) => {
 
       {/* Description */}
       {selectedTab === "Description" && (
-        <p className="max-w-xl leading-relaxed text-slate-600">
+        <p className="max-w-xl leading-relaxed text-muted-foreground">
           {product.description}
         </p>
       )}

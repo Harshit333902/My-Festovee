@@ -1,33 +1,9 @@
-Primary Button
-bg-[#ea8813ff] text-white
-hover:bg-[#d97706]
-active:bg-[#c2410c]
+brandcolor
+orange - #ea8813ff  -brand-accent
+black - #363737      -brand-neutral
+
+brand color - light mode
+cream - #FBF9F7
 
 
-Second Button
-border border-orange-200
-text-[#ea8813ff]
-hover:bg-orange-50
-
-
-Ghost Button
-text-slate-600
-hover:text-[#ea8813ff]
-hover:bg-orange-50
-
-
-Inputs & Search
-border border-orange-200
-focus:border-[#ea8813ff]
-focus:ring-2 focus:ring-orange-200/50
-placeholder:text-slate-400
-
-
-Product Cards
-bg-[#F9FAFB]
-border border-orange-100
-hover:shadow-lg
-hover:border-orange-200
-
-
-hover:scale-103 active:scale-95
+hovers - #d97706

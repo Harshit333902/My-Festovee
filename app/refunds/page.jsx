@@ -10,7 +10,7 @@ export default function RefundsPage() {
           Refund Policy
         </h1>
 
-        <p className="text-slate-600 mb-8">
+        <p className="text-muted-foreground mb-8">
           This policy outlines how refunds are handled on Festovee.
         </p>
 
@@ -46,7 +46,7 @@ function Section({ title, children }) {
   return (
     <section className="mb-8">
       <h2 className="text-xl font-semibold text-slate-900 mb-2">{title}</h2>
-      <p className="text-sm text-slate-600 leading-relaxed">{children}</p>
+      <p className="text-sm text-muted-foreground leading-relaxed">{children}</p>
     </section>
   );
 }

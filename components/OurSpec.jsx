@@ -9,7 +9,7 @@ const OurSpecs = () => {
         visibleButton={false}
         title={
           <>
-            Our <span className="text-[#ea8813ff]">Specifications</span>
+            <span className="dark:text-[#fbf9f7]">Our</span> <span className="text-brand-accent">Specifications</span>
           </>
         }
         description="We offer top-tier service and convenience to ensure your shopping experience is smooth, secure and completely hassle-free."
@@ -27,7 +27,9 @@ const OurSpecs = () => {
               key={index}
             >
               <h3 className="text-slate-800 font-medium">{spec.title}</h3>
-              <p className="text-sm text-slate-600 mt-3">{spec.description}</p>
+              <p className="text-sm text-muted-foreground mt-3">
+                {spec.description}
+              </p>
               <div
                 className="absolute -top-5 text-white size-10 flex items-center justify-center rounded-md group-hover:scale-105 transition"
                 style={{ backgroundColor: spec.accent }}

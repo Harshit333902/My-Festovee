@@ -21,7 +21,7 @@ const AdminNavbar = () => {
         </span>
 
         <Protect plan="plus">
-          <p className="absolute -top-1 -right-1 px-3 py-0.5 rounded-full text-xs font-semibold text-white bg-[#ea8813ff]">
+          <p className="absolute -top-1 -right-1 px-3 py-0.5 rounded-full text-xs font-semibold text-white bg-primary">
             plus
           </p>
         </Protect>

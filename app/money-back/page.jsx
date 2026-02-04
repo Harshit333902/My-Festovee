@@ -4,14 +4,37 @@ import React from "react";
 
 export default function MoneyBackPolicy() {
   return (
-    <main className="min-h-screen bg-linear-to-b from-slate-100 to-slate-50 text-slate-800 px-4 py-12 font-[Inter,Poppins,system-ui]">
-      <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+    <main
+      className="
+        min-h-screen
+        bg-linear-to-b from-slate-100 to-slate-50
+        dark:from-transparent dark:to-transparent dark:bg-background
+        text-slate-800 dark:text-foreground
+        px-4 py-12
+      "
+    >
+      <div
+        className="
+          max-w-5xl mx-auto
+          bg-background
+          rounded-2xl
+          shadow-md dark:shadow-none
+          border border-slate-200 dark:border-border/60
+          overflow-hidden
+        "
+      >
         {/* Header */}
-        <div className="px-6 md:px-10 py-8 border-b border-slate-200 bg-slate-50">
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 text-center">
+        <div
+          className="
+            px-6 md:px-10 py-8
+            border-b border-slate-200 dark:border-border/60
+            bg-slate-50 dark:bg-card
+          "
+        >
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-foreground text-center">
             Money-Back Policy
           </h1>
-          <p className="mt-3 text-sm text-slate-500 text-center">
+          <p className="mt-3 text-sm text-slate-500 dark:text-muted-foreground text-center">
             Festovee Private Limited
           </p>
         </div>
@@ -122,11 +145,13 @@ export default function MoneyBackPolicy() {
 
 function Section({ title, children }) {
   return (
-    <section className="pt-6 border-t border-slate-200">
-      <h2 className="text-lg md:text-xl font-semibold text-slate-900 mb-3">
+    <section className="pt-6 border-t border-slate-200 dark:border-border/60">
+      <h2 className="text-lg md:text-xl font-semibold text-slate-900 dark:text-foreground mb-3">
         {title}
       </h2>
-      <div className="text-slate-700 leading-relaxed space-y-2">{children}</div>
+      <div className="text-slate-700 dark:text-muted-foreground leading-relaxed space-y-2">
+        {children}
+      </div>
     </section>
   );
 }

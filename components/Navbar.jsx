@@ -23,7 +23,7 @@
 //   // };
 
 //   return (
-//     <nav className="relative bg-white">
+//     <nav className="relative bg-background">
 //       <div className="mx-6">
 //         <div className="flex items-center justify-between max-w-7xl mx-auto py-4  transition-all">
 //           <Link
@@ -45,7 +45,7 @@
 //           </Link>
 
 //           {/* Desktop Menu */}
-//           <div className="hidden sm:flex items-center gap-4 lg:gap-8 text-slate-600">
+//           <div className="hidden sm:flex items-center gap-4 lg:gap-8 text-muted-foreground">
 //             <Link href="/">Home</Link>
 //             <Link href="/shop">Shop</Link>
 //             <Link href="/">About</Link>
@@ -55,7 +55,7 @@
 
 //             <Link
 //               href="/cart"
-//               className="relative flex items-center gap-2 text-slate-600"
+//               className="relative flex items-center gap-2 text-muted-foreground"
 //             >
 //               <ShoppingCart size={18} />
 //               Cart
@@ -145,6 +145,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
+import ThemeToggle from "./theme-toggle";
+import { useTheme } from "next-themes";
 
 const Navbar = () => {
   const { user } = useUser();
@@ -152,29 +154,40 @@ const Navbar = () => {
   const router = useRouter();
   const cartCount = useSelector((state) => state.cart.total);
 
+  const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
   }, []);
 
   return (
-    <nav className="sticky top-0 z-50 bg-white border-b border-orange-100">
+    <nav className="sticky top-0 z-50 bg-background border-b border-orange-100">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center gap-4 h-16 whitespace-nowrap">
           {/* LOGO (untouched structure) */}
           <Link
             href="/"
-            className="relative flex items-end text-4xl font-semibold text-slate-700"
+            className="relative flex items-end text-4xl font-semibold"
           >
-            <Image src={assets.logo} alt="Festovee" className="w-9 h-auto" />
+            {mounted && resolvedTheme && (
+              <Image
+                src={resolvedTheme === "dark" ? assets.logoDark : assets.logo}
+                alt="Festovee"
+                className="w-9 h-auto"
+                priority
+              />
+            )}
 
             <span className="text-3xl relative top-1.5">
-              <span className="text-[#ea8813ff]">Fes</span>tovee
-              <span className="text-[#ea8813ff] text-4xl leading-none">.</span>
+              <span className="text-brand-accent">Fes</span>
+              <span className="dark:text-[#FBF9F7] text-brand-neutral">
+                tovee
+              </span>
+              <span className="text-brand-accent text-4xl leading-none">.</span>
             </span>
 
             <Protect plan="plus">
-              <p className="absolute -top-1 -right-1 px-3 py-0.5 rounded-full text-xs font-semibold text-white bg-[#ea8813ff]">
+              <p className="absolute -top-1 -right-1 px-3 py-0.5 rounded-full text-xs font-semibold text-white bg-brand-accent">
                 plus
               </p>
             </Protect>
@@ -186,29 +199,32 @@ const Navbar = () => {
           </div>
 
           {/* DESKTOP LINKS */}
-          <div className="hidden lg:flex items-center gap-6 text-sm text-slate-600">
-            <Link className="hover:text-[#ea8813ff]" href="/">
+          <div className="hidden lg:flex items-center gap-6 text-sm text-muted-foreground">
+            <Link className="hover:hover:text-brand-accent" href="/">
               Home
             </Link>
-            <Link className="hover:text-[#ea8813ff]" href="/shop">
+            <Link className="hover:hover:text-brand-accent" href="/shop">
               Shop
             </Link>
-            <Link className="hover:text-[#ea8813ff]" href="/">
+            <Link className="hover:hover:text-brand-accent" href="/">
               About
             </Link>
-            <Link className="hover:text-[#ea8813ff]" href="/">
+            <Link className="hover:hover:text-brand-accent" href="/">
               Contact
             </Link>
           </div>
 
+          {/* THEME TOGGLE */}
+          <ThemeToggle />
+
           {/* CART */}
           <Link
             href="/cart"
-            className="relative text-slate-600 hover:text-[#ea8813ff]"
+            className="relative text-muted-foreground hover:text-[#ea8813ff]"
           >
             <ShoppingCart size={23} />
             {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 text-[9px] bg-[#ea8813ff] text-white rounded-full size-3.5 flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 text-[9px] bg-primary text-white rounded-full size-3.5 flex items-center justify-center">
                 {cartCount}
               </span>
             )}
@@ -220,7 +236,7 @@ const Navbar = () => {
               onClick={openSignIn}
               size="sm"
               className="
-                bg-[#ea8813ff] text-white
+                bg-primary text-white
                 hover:bg-[#d97706]
                 active:bg-[#c2410c]
                 rounded-full
@@ -250,19 +266,16 @@ const Navbar = () => {
                   variant="ghost"
                   size="icon"
                   className="
-                    text-slate-600
+                    text-muted-foreground
                     hover:text-[#ea8813ff]
-                    hover:bg-orange-50
+                    hover:bg-primary/10
                   "
                 >
                   <Menu size={22} />
                 </Button>
               </DropdownMenuTrigger>
 
-              <DropdownMenuContent
-                align="end"
-                className="w-40 border-orange-200"
-              >
+              <DropdownMenuContent align="end" className="w-40 border-border">
                 <DropdownMenuItem onClick={() => router.push("/")}>
                   Home
                 </DropdownMenuItem>

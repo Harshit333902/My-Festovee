@@ -187,7 +187,7 @@ const ProductDetails = ({ product }) => {
                 size-26 rounded-lg
                 cursor-pointer
                 transition
-                hover:border-orange-200
+                hover:border-border
               "
             >
               <Image
@@ -265,7 +265,7 @@ const ProductDetails = ({ product }) => {
               !cart[productId] ? addToCartHandler() : router.push("/cart")
             }
             className="
-              bg-[#ea8813ff] text-white
+              bg-primary text-white
               px-10 py-3 text-sm font-medium
               rounded-lg
               transition

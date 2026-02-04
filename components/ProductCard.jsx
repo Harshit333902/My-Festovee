@@ -79,8 +79,10 @@ const ProductCard = ({ product }) => {
           rounded-lg
           flex items-center justify-center
           transition
-          group-hover:border-orange-200
+          group-hover:border-border
           group-hover:shadow-lg
+          dark:bg-card dark:border-border/60
+          dark:group-hover:shadow-none
         "
       >
         <Image
@@ -98,9 +100,9 @@ const ProductCard = ({ product }) => {
       </div>
 
       {/* Info */}
-      <div className="flex justify-between gap-3 text-sm text-slate-800 pt-2 max-w-60">
+      <div className="flex justify-between gap-3 text-sm text-slate-800 dark:text-muted-foreground pt-2 max-w-60">
         <div>
-          <p className="line-clamp-2">{product.name}</p>
+          <p className="line-clamp-2 dark:text-foreground">{product.name}</p>
 
           <div className="flex">
             {Array(5)
@@ -116,7 +118,7 @@ const ProductCard = ({ product }) => {
           </div>
         </div>
 
-        <p className="font-medium text-slate-900">
+        <p className="font-medium text-slate-900 dark:text-foreground">
           {currency}
           {product.price}
         </p>

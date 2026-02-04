@@ -11,9 +11,10 @@ const Hero = () => {
         <div
           className="
             relative rounded-3xl
-            border border-orange-200/60
+            border border-border/60
             bg-linear-to-br from-orange-50 via-white to-orange-100
-            shadow-lg
+            dark:bg-card dark:from-transparent dark:via-transparent dark:to-transparent
+            shadow-lg dark:shadow-none
             px-6 sm:px-10 lg:px-14
             py-12 sm:py-14
           "
@@ -23,20 +24,23 @@ const Hero = () => {
             <h1
               className="
                 text-3xl sm:text-4xl md:text-5xl
-                font-semibold text-slate-900
+                font-semibold
+                text-slate-900 dark:text-foreground
                 leading-tight
               "
             >
               Festovee — India’s Trusted{" "}
-              <span className="text-[#ea8813ff]">B2B E-Commerce Store</span>
+              <span className="hover:text-brand-accent">
+                B2B E-Commerce Store
+              </span>
             </h1>
 
-            <p className="mt-5 text-slate-600 text-sm sm:text-base leading-relaxed">
+            <p className="mt-5 text-muted-foreground text-sm sm:text-base leading-relaxed">
               Empowering customers, distributors, and brands through seamless
               B2C, omnichannel, exports, and distribution.
             </p>
 
-            <p className="mt-2 text-slate-500 text-sm">
+            <p className="mt-2 text-slate-500 dark:text-muted-foreground text-sm">
               Building global opportunities from Indian manufacturing.
             </p>
 
@@ -46,12 +50,12 @@ const Hero = () => {
                 className="
                   inline-flex items-center justify-center
                   rounded-full
-                  bg-[#ea8813ff] text-white
+                  bg-primary text-primary-foreground
                   px-7 py-3
                   font-medium
                   transition
-                  hover:bg-[#d97706]
-                  active:bg-[#c2410c]
+                  hover:bg-primary/90
+                  active:bg-primary/80
                   hover:scale-103
                   active:scale-95
                 "
@@ -93,10 +97,10 @@ export default Hero;
 function Stat({ value, label }) {
   return (
     <div>
-      <div className="text-2xl sm:text-3xl font-semibold text-[#ea8813ff]">
+      <div className="text-2xl sm:text-3xl font-semibold hover:text-brand-accent">
         {value}
       </div>
-      <div className="mt-1 text-sm text-slate-600">{label}</div>
+      <div className="mt-1 text-sm text-muted-foreground">{label}</div>
     </div>
   );
 }

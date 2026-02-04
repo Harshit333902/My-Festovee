@@ -49,7 +49,7 @@ export default function StoreShop() {
                 {storeInfo.name}
               </h1>
 
-              <p className="text-sm text-slate-600 mt-2 max-w-lg">
+              <p className="text-sm text-muted-foreground mt-2 max-w-lg">
                 {storeInfo.description}
               </p>
 
@@ -71,7 +71,7 @@ export default function StoreShop() {
                 className="
               inline-flex items-center gap-2
               rounded-full
-              bg-[#ea8813ff] px-6 py-2.5
+              bg-primary px-6 py-2.5
               text-white text-sm font-medium
               hover:bg-[#d97706]
               active:bg-[#c2410c]

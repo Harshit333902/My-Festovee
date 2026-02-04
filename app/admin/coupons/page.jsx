@@ -150,7 +150,7 @@ export default function AdminCoupons() {
                 }
               />
               <div className="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-orange-600 transition-colors duration-200"></div>
-              <span className="dot absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></span>
+              <span className="dot absolute left-1 top-1 w-4 h-4 bg-background rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></span>
             </label>
             <p>For New User</p>
           </div>
@@ -166,7 +166,7 @@ export default function AdminCoupons() {
                 }
               />
               <div className="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-orange-600 transition-colors duration-200"></div>
-              <span className="dot absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></span>
+              <span className="dot absolute left-1 top-1 w-4 h-4 bg-background rounded-full transition-transform duration-200 ease-in-out peer-checked:translate-x-5"></span>
             </label>
             <p>For Member</p>
           </div>
@@ -182,28 +182,28 @@ export default function AdminCoupons() {
           List <span className="text-slate-800 font-medium">Coupons</span>
         </h2>
         <div className="overflow-x-auto mt-4 rounded-lg border border-slate-200 max-w-4xl">
-          <table className="min-w-full bg-white text-sm">
+          <table className="min-w-full bg-background text-sm">
             <thead className="bg-slate-50">
               <tr>
-                <th className="py-3 px-4 text-left font-semibold text-slate-600">
+                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
                   Code
                 </th>
-                <th className="py-3 px-4 text-left font-semibold text-slate-600">
+                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
                   Description
                 </th>
-                <th className="py-3 px-4 text-left font-semibold text-slate-600">
+                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
                   Discount
                 </th>
-                <th className="py-3 px-4 text-left font-semibold text-slate-600">
+                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
                   Expires At
                 </th>
-                <th className="py-3 px-4 text-left font-semibold text-slate-600">
+                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
                   New User
                 </th>
-                <th className="py-3 px-4 text-left font-semibold text-slate-600">
+                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
                   For Member
                 </th>
-                <th className="py-3 px-4 text-left font-semibold text-slate-600">
+                <th className="py-3 px-4 text-left font-semibold text-muted-foreground">
                   Action
                 </th>
               </tr>

@@ -154,7 +154,7 @@ export default function StoreOrders() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-lg shadow-lg max-w-2xl w-full p-6 relative"
+            className="bg-background rounded-lg shadow-lg max-w-2xl w-full p-6 relative"
           >
             <h2 className="text-xl font-semibold text-slate-900 mb-4 text-center">
               Order Details

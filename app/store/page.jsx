@@ -101,7 +101,7 @@ export default function Dashboard() {
         {dashboardData.ratings.map((review, index) => (
           <div
             key={index}
-            className="flex max-sm:flex-col gap-5 sm:items-center justify-between py-6 border-b border-slate-200 text-sm text-slate-600 max-w-4xl"
+            className="flex max-sm:flex-col gap-5 sm:items-center justify-between py-6 border-b border-slate-200 text-sm text-muted-foreground max-w-4xl"
           >
             <div>
               <div className="flex gap-3">

@@ -5,14 +5,14 @@ import toast from "react-hot-toast";
 
 export default function HelpCenterPage() {
   return (
-    <main className="min-h-screen bg-slate-50 font-[Inter,Poppins,system-ui] text-slate-700">
+    <main className="min-h-screen bg-slate-50 dark:bg-background text-slate-700 dark:text-foreground">
       <div className="max-w-5xl mx-auto px-5 py-12">
         {/* Header */}
         <header className="mb-10">
-          <h1 className="text-4xl font-semibold text-slate-900 mb-3">
+          <h1 className="text-4xl font-semibold text-slate-900 dark:text-foreground mb-3">
             Help Center
           </h1>
-          <p className="text-slate-600 max-w-2xl">
+          <p className="text-muted-foreground max-w-2xl">
             Get assistance, learn how Festovee works, and contact our support
             team directly.
           </p>
@@ -52,7 +52,7 @@ export default function HelpCenterPage() {
         </Section>
 
         {/* Footer */}
-        <footer className="mt-14 pt-6 border-t border-slate-200 text-sm text-slate-500">
+        <footer className="mt-14 pt-6 border-t border-slate-200 dark:border-border/60 text-sm text-slate-500 dark:text-muted-foreground">
           © {new Date().getFullYear()} Festovee Help Center — Built for growing
           businesses.
         </footer>
@@ -112,7 +112,10 @@ function ContactForm() {
     <form
       ref={formRef}
       onSubmit={handleSubmit}
-      className="bg-white border border-orange-100 rounded-xl p-6 space-y-6"
+      className="
+        bg-background border border-orange-100 dark:border-border/60
+        rounded-xl p-6 space-y-6
+      "
     >
       <div className="grid sm:grid-cols-2 gap-5">
         <Input
@@ -135,7 +138,7 @@ function ContactForm() {
       />
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">
+        <label className="block text-sm font-medium text-slate-700 dark:text-foreground mb-1">
           Message
         </label>
         <textarea
@@ -143,9 +146,14 @@ function ContactForm() {
           rows={5}
           required
           placeholder="Describe your issue or question in detail..."
-          className="w-full rounded-lg border border-orange-200 px-3 py-2 text-sm
-                     focus:border-[#ea8813ff] focus:ring-2 focus:ring-orange-200/50
-                     placeholder:text-slate-400"
+          className="
+            w-full rounded-lg border border-border px-3 py-2 text-sm
+            bg-background
+            focus:border-[#ea8813ff]
+            focus:ring-2 focus:ring-orange-200/50
+            placeholder:text-slate-400
+            dark:text-foreground dark:placeholder:text-muted-foreground
+          "
         />
       </div>
 
@@ -154,18 +162,23 @@ function ContactForm() {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-[#ea8813ff] px-6 py-2 text-sm font-medium text-white
-                     hover:bg-[#d97706] active:bg-[#c2410c]
-                     transition transform hover:scale-103 active:scale-95
-                     disabled:opacity-60 disabled:cursor-not-allowed"
+          className="
+            rounded-lg bg-primary px-6 py-2 text-sm font-medium text-white
+            hover:bg-[#d97706] active:bg-[#c2410c]
+            transition transform hover:scale-103 active:scale-95
+            disabled:opacity-60 disabled:cursor-not-allowed
+          "
         >
           {loading ? "Sending..." : "Send Message"}
         </button>
 
         <button
           type="reset"
-          className="rounded-lg border border-orange-200 px-6 py-2 text-sm
-                     text-[#ea8813ff] hover:bg-orange-50 transition"
+          className="
+            rounded-lg border border-border px-6 py-2 text-sm
+            text-[#ea8813ff]
+            hover:bg-primary/10 transition
+          "
         >
           Reset
         </button>
@@ -191,7 +204,7 @@ function ContactForm() {
 function Input({ label, name, type = "text", placeholder }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-slate-700 mb-1">
+      <label className="block text-sm font-medium text-slate-700 dark:text-foreground mb-1">
         {label}
       </label>
       <input
@@ -199,9 +212,14 @@ function Input({ label, name, type = "text", placeholder }) {
         type={type}
         required
         placeholder={placeholder}
-        className="w-full rounded-lg border border-orange-200 px-3 py-2 text-sm
-                   focus:border-[#ea8813ff] focus:ring-2 focus:ring-orange-200/50
-                   placeholder:text-slate-400"
+        className="
+          w-full rounded-lg border border-border px-3 py-2 text-sm
+          bg-background
+          focus:border-[#ea8813ff]
+          focus:ring-2 focus:ring-orange-200/50
+          placeholder:text-slate-400
+          dark:text-foreground dark:placeholder:text-muted-foreground
+        "
       />
     </div>
   );
@@ -210,12 +228,19 @@ function Input({ label, name, type = "text", placeholder }) {
 function HelpCard({ title, desc }) {
   return (
     <div
-      className="bg-[#F9FAFB] border border-orange-100 rounded-xl p-5
-                    hover:shadow-lg hover:border-orange-200
-                    transition transform hover:scale-103 active:scale-95"
+      className="
+        bg-[#F9FAFB] border border-orange-100
+        dark:bg-card dark:border-border/60
+        rounded-xl p-5
+        hover:shadow-lg hover:border-border
+        dark:hover:shadow-none
+        transition transform hover:scale-103 active:scale-95
+      "
     >
-      <h3 className="font-medium text-slate-900 mb-1">{title}</h3>
-      <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
+      <h3 className="font-medium text-slate-900 dark:text-foreground mb-1">
+        {title}
+      </h3>
+      <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
     </div>
   );
 }
@@ -223,7 +248,9 @@ function HelpCard({ title, desc }) {
 function Section({ title, children }) {
   return (
     <section className="mb-12">
-      <h2 className="text-xl font-semibold text-slate-900 mb-4">{title}</h2>
+      <h2 className="text-xl font-semibold text-slate-900 dark:text-foreground mb-4">
+        {title}
+      </h2>
       {children}
     </section>
   );

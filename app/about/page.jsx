@@ -6,14 +6,14 @@ export default function AboutPage() {
   const year = new Date().getFullYear();
 
   return (
-    <main className="min-h-screen bg-slate-50 font-[Inter,Poppins,system-ui] text-slate-800">
+    <main className="min-h-screen bg-slate-50 dark:bg-background text-slate-800 dark:text-foreground">
       <div className="max-w-6xl mx-auto px-5 py-12">
         {/* ---------------- Hero ---------------- */}
         <section className="max-w-3xl">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-foreground">
             About Festovee
           </h1>
-          <p className="mt-4 text-lg leading-relaxed text-slate-600">
+          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             Festovee is building the digital backbone for India’s traditional
             businesses — connecting factories, shopkeepers, white-labelers, and
             exporters on a single, trusted platform.
@@ -49,7 +49,7 @@ export default function AboutPage() {
 
         {/* ---------------- Impact ---------------- */}
         <section className="mt-14">
-          <h2 className="text-2xl font-semibold text-slate-900 mb-6">
+          <h2 className="text-2xl font-semibold text-slate-900 dark:text-foreground mb-6">
             Our Growing Impact
           </h2>
 
@@ -59,14 +59,14 @@ export default function AboutPage() {
             <Stat value="350+" label="Export Partners" />
           </div>
 
-          <p className="text-sm text-slate-500 mt-4">
+          <p className="text-sm text-slate-500 dark:text-muted-foreground mt-4">
             * Early-stage metrics shown for representation purposes.
           </p>
         </section>
 
         {/* ---------------- Core Values ---------------- */}
         <section className="mt-14">
-          <h2 className="text-2xl font-semibold text-slate-900 mb-6">
+          <h2 className="text-2xl font-semibold text-slate-900 dark:text-foreground mb-6">
             Core Values
           </h2>
 
@@ -119,11 +119,11 @@ export default function AboutPage() {
 
         {/* ---------------- Contact ---------------- */}
         <section className="mt-14">
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-2">
+          <div className="rounded-xl border border-slate-200 dark:border-border/60 bg-background p-6">
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-foreground mb-2">
               Get in Touch
             </h2>
-            <p className="text-slate-600 mb-3">
+            <p className="text-muted-foreground mb-3">
               Are you a factory, shopkeeper, or exporter? We’d love to connect.
             </p>
             <p className="font-medium">📞 +91 74044 52903</p>
@@ -132,7 +132,7 @@ export default function AboutPage() {
         </section>
 
         {/* ---------------- Footer ---------------- */}
-        <footer className="mt-16 text-center text-sm text-slate-500 border-t border-slate-200 pt-6">
+        <footer className="mt-16 text-center text-sm text-slate-500 dark:text-muted-foreground border-t border-slate-200 dark:border-border/60 pt-6">
           © {year} Festovee. Bridging traditional markets with modern
           technology.
         </footer>
@@ -145,27 +145,33 @@ export default function AboutPage() {
 
 function InfoCard({ title, children }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-      <h3 className="text-lg font-semibold text-slate-900 mb-2">{title}</h3>
-      <div className="text-slate-600 leading-relaxed">{children}</div>
+    <div className="bg-background border border-slate-200 dark:border-border/60 rounded-xl p-6 shadow-sm dark:shadow-none">
+      <h3 className="text-lg font-semibold text-slate-900 dark:text-foreground mb-2">
+        {title}
+      </h3>
+      <div className="text-muted-foreground leading-relaxed">{children}</div>
     </div>
   );
 }
 
 function Stat({ value, label }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-6 text-center shadow-sm">
-      <div className="text-3xl font-bold text-slate-900">{value}</div>
-      <div className="text-sm text-slate-600 mt-1">{label}</div>
+    <div className="bg-background border border-slate-200 dark:border-border/60 rounded-xl p-6 text-center shadow-sm dark:shadow-none">
+      <div className="text-3xl font-bold text-slate-900 dark:text-foreground">
+        {value}
+      </div>
+      <div className="text-sm text-muted-foreground mt-1">{label}</div>
     </div>
   );
 }
 
 function Value({ title, children }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-      <h4 className="font-semibold text-slate-900">{title}</h4>
-      <p className="text-sm text-slate-600 mt-1">{children}</p>
+    <div className="bg-background border border-slate-200 dark:border-border/60 rounded-xl p-5 shadow-sm dark:shadow-none">
+      <h4 className="font-semibold text-slate-900 dark:text-foreground">
+        {title}
+      </h4>
+      <p className="text-sm text-muted-foreground mt-1">{children}</p>
     </div>
   );
 }

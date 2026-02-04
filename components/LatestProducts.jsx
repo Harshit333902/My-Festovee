@@ -52,7 +52,7 @@ const LatestProducts = () => {
       <Title
         title={
           <>
-            Latest <span className="text-[#ea8813ff]">Products</span>
+            <span className="text-[#fbf9f7]">Latest</span> <span className="text-brand-accent">Products</span>
           </>
         }
         description={`Showing ${
