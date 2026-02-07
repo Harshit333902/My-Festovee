@@ -1,20 +1,20 @@
 import prisma from "@/lib/prisma";
-import authAdmin from "@/middlewares/authAdmin";
-import { getAuth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { isAdmin } from "@/lib/isAdmin";
 
 // Get all approved stores
-export async function GET(request) {
+export async function GET() {
   try {
-    const { userId } = getAuth(request);
-    const isAdmin = await authAdmin(userId);
+    const session = await getServerSession(authOptions);
 
-    if (!isAdmin) {
+    if (!session?.user?.email || !isAdmin(session.user.email)) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 
     const stores = await prisma.store.findMany({
-      where: { status: 'approved' },
+      where: { status: "approved" },
       include: { user: true },
     });
 

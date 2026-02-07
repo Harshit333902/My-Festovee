@@ -1,15 +1,20 @@
 import prisma from "@/lib/prisma";
-import { getAuth } from "@clerk/nextjs/server";
 import { PaymentMethod } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import Stripe from "stripe";
 
 export async function POST(request) {
   try {
-    const { userId, has } = getAuth(request);
-    if (!userId) {
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Not Authorized" }, { status: 401 });
     }
+
+    const userId = session.user.id;
+
     const { addressId, items, couponCode, paymentMethod } =
       await request.json();
 
@@ -22,7 +27,7 @@ export async function POST(request) {
     ) {
       return NextResponse.json(
         { error: "Missing Order details" },
-        { status: 401 },
+        { status: 400 },
       );
     }
 
@@ -32,6 +37,7 @@ export async function POST(request) {
       coupon = await prisma.coupon.findUnique({
         where: { code: couponCode },
       });
+
       if (!coupon) {
         return NextResponse.json(
           { error: "Coupon not found" },
@@ -40,10 +46,11 @@ export async function POST(request) {
       }
     }
 
-    if (couponCode && coupon.forNewUser) {
+    if (coupon && coupon.forNewUser) {
       const userOrders = await prisma.order.findMany({
         where: { userId },
       });
+
       if (userOrders.length > 0) {
         return NextResponse.json(
           { error: "Coupon valid for new users" },
@@ -52,45 +59,46 @@ export async function POST(request) {
       }
     }
 
-    const isPlusMember = has({ plan: "plus" });
+    // Clerk plan check removed — replace with your own membership logic later
+    const isPlusMember = false;
 
-    //check if coupon is applicable for members
-    if (couponCode && coupon.forMember) {
-      if (!isPlusMember) {
-        return NextResponse.json(
-          { error: "Coupon valid for members only" },
-          { status: 400 },
-        );
-      }
+    if (coupon && coupon.forMember && !isPlusMember) {
+      return NextResponse.json(
+        { error: "Coupon valid for members only" },
+        { status: 400 },
+      );
     }
 
-    // Group orders by storeId using a Map
     const ordersByStore = new Map();
 
     for (const item of items) {
       const product = await prisma.product.findUnique({
         where: { id: item.id },
       });
+
       const storeId = product.storeId;
+
       if (!ordersByStore.has(storeId)) {
         ordersByStore.set(storeId, []);
       }
-      ordersByStore.get(storeId).push({ ...item, price: product.price });
+
+      ordersByStore.get(storeId).push({
+        ...item,
+        price: product.price,
+      });
     }
 
     let orderIds = [];
     let fullAmount = 0;
-
     let isShippingFeeAdded = false;
 
-    // Create orders for each seller
     for (const [storeId, sellerItems] of ordersByStore.entries()) {
       let total = sellerItems.reduce(
         (acc, item) => acc + item.price * item.quantity,
         0,
       );
 
-      if (couponCode) {
+      if (coupon) {
         total -= (total * coupon.discount) / 100;
       }
 
@@ -99,17 +107,18 @@ export async function POST(request) {
         isShippingFeeAdded = true;
       }
 
-      fullAmount += parseFloat(total.toFixed(2));
+      total = parseFloat(total.toFixed(2));
+      fullAmount += total;
 
       const order = await prisma.order.create({
         data: {
           userId,
           storeId,
           addressId,
-          total: parseFloat(total.toFixed(2)),
+          total,
           paymentMethod,
-          isCouponUsed: coupon ? true : false,
-          coupon: coupon ? coupon : {},
+          isCouponUsed: Boolean(coupon),
+          coupon: coupon || {},
           orderItems: {
             create: sellerItems.map((item) => ({
               productId: item.id,
@@ -119,22 +128,21 @@ export async function POST(request) {
           },
         },
       });
+
       orderIds.push(order.id);
     }
 
     if (paymentMethod === "STRIPE") {
-      const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
-      const origin = await request.headers.get("origin");
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+      const origin = request.headers.get("origin");
 
-      const session = await stripe.checkout.sessions.create({
+      const stripeSession = await stripe.checkout.sessions.create({
         payment_method_types: ["card"],
         line_items: [
           {
             price_data: {
               currency: "inr",
-              product_data: {
-                name: "Order",
-              },
+              product_data: { name: "Order" },
               unit_amount: Math.round(fullAmount * 100),
             },
             quantity: 1,
@@ -150,10 +158,10 @@ export async function POST(request) {
           appId: "festovee",
         },
       });
-      return NextResponse.json({ session });
+
+      return NextResponse.json({ session: stripeSession });
     }
 
-    //Clear the cart
     await prisma.user.update({
       where: { id: userId },
       data: { cart: {} },
@@ -170,15 +178,22 @@ export async function POST(request) {
 }
 
 // Get all orders for a user
-export async function GET(request) {
+export async function GET() {
   try {
-    const { userId } = getAuth(request);
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const orders = await prisma.order.findMany({
       where: {
-        userId,
+        userId: session.user.id,
         OR: [
           { paymentMethod: PaymentMethod.COD },
-          { AND: [{ paymentMethod: PaymentMethod.STRIPE }, { isPaid: true }] },
+          {
+            AND: [{ paymentMethod: PaymentMethod.STRIPE }, { isPaid: true }],
+          },
         ],
       },
       include: {

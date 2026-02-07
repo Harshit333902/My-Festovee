@@ -1,13 +1,19 @@
 import imagekit from "@/configs/imageKit";
 import prisma from "@/lib/prisma";
-import { getAuth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 // Create the store
 export async function POST(request) {
   try {
-    const { userId } = getAuth(request);
+    const session = await getServerSession(authOptions);
 
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const userId = session.user.id;
     const formData = await request.formData();
 
     const name = formData.get("name");
@@ -33,17 +39,14 @@ export async function POST(request) {
       );
     }
 
-    // check if user have already registered the store
-    const store = await prisma.store.findFirst({
-      where: { userId: userId },
+    const existingStore = await prisma.store.findFirst({
+      where: { userId },
     });
 
-    // if store is alredy registered then send the status of store
-    if (store) {
-      return NextResponse.json({ status: store.status });
+    if (existingStore) {
+      return NextResponse.json({ status: existingStore.status });
     }
 
-    //check if username is alredy taken
     const isUsernameTaken = await prisma.store.findFirst({
       where: { username: username.toLowerCase() },
     });
@@ -55,16 +58,15 @@ export async function POST(request) {
       );
     }
 
-    // Image upload to imagekit
     const buffer = Buffer.from(await image.arrayBuffer());
-    const response = await imagekit.upload({
+    const uploadResponse = await imagekit.upload({
       file: buffer,
       fileName: image.name,
       folder: "logos",
     });
 
     const optimizedImage = imagekit.url({
-      path: response.filePath,
+      path: uploadResponse.filePath,
       transformation: [
         { quality: "auto" },
         { format: "webp" },
@@ -85,11 +87,11 @@ export async function POST(request) {
       },
     });
 
-    // Link store to user
     await prisma.user.update({
       where: { id: userId },
       data: { store: { connect: { id: newStore.id } } },
     });
+
     return NextResponse.json({ message: "applied, waiting for approval" });
   } catch (error) {
     console.error(error);
@@ -100,17 +102,19 @@ export async function POST(request) {
   }
 }
 
-// Check if user have already registered a store if yes then send the status of store
-export async function GET(request) {
+// Check if user has already registered a store
+export async function GET() {
   try {
-    const { userId } = getAuth(request);
+    const session = await getServerSession(authOptions);
 
-    // check if user have already registered the store
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const store = await prisma.store.findFirst({
-      where: { userId: userId },
+      where: { userId: session.user.id },
     });
 
-    // if store is alredy registered then send the status of store
     if (store) {
       return NextResponse.json({ status: store.status });
     }

@@ -1,20 +1,25 @@
 import imagekit from "@/configs/imageKit";
 import prisma from "@/lib/prisma";
 import authSeller from "@/middlewares/authSeller";
-import { getAuth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 // Add new product
 export async function POST(request) {
   try {
-    const { userId } = getAuth(request);
-    const storeId = await authSeller(userId);
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Not authorized" }, { status: 401 });
+    }
+
+    const storeId = await authSeller(session.user.id);
 
     if (!storeId) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 
-    // Get the data from the form
     const formData = await request.formData();
     const name = formData.get("name");
     const description = formData.get("description");
@@ -37,7 +42,6 @@ export async function POST(request) {
       );
     }
 
-    // Uploading images to imagekit
     const imagesUrl = await Promise.all(
       images.map(async (image) => {
         const buffer = Buffer.from(await image.arrayBuffer());
@@ -46,7 +50,8 @@ export async function POST(request) {
           fileName: image.name,
           folder: "FestoveeProducts",
         });
-        const url = imagekit.url({
+
+        return imagekit.url({
           path: response.filePath,
           transformation: [
             { quality: "auto" },
@@ -54,7 +59,6 @@ export async function POST(request) {
             { width: "1024" },
           ],
         });
-        return url;
       }),
     );
 
@@ -80,11 +84,16 @@ export async function POST(request) {
   }
 }
 
-// Get all product for a seller
-export async function GET(request) {
+// Get all products for a seller
+export async function GET() {
   try {
-    const { userId } = getAuth(request);
-    const storeId = await authSeller(userId);
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Not authorized" }, { status: 401 });
+    }
+
+    const storeId = await authSeller(session.user.id);
 
     if (!storeId) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });

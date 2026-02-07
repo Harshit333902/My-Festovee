@@ -1,12 +1,20 @@
 import prisma from "@/lib/prisma";
-import { getAuth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 export async function POST(request) {
   try {
-    const { userId } = getAuth(request);
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const userId = session.user.id;
     const { orderId, productId, rating, review } = await request.json();
-    const order = await prisma.order.findUnique({
+
+    const order = await prisma.order.findFirst({
       where: { id: orderId, userId },
     });
 
@@ -43,14 +51,16 @@ export async function POST(request) {
 }
 
 // Get all ratings for a user
-export async function GET(request) {
+export async function GET() {
   try {
-    const { userId } = getAuth(request);
-    if (!userId) {
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
     const rating = await prisma.rating.findMany({
-      where: { userId },
+      where: { userId: session.user.id },
     });
 
     return NextResponse.json({ rating });

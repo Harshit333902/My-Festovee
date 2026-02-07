@@ -1,18 +1,24 @@
 import prisma from "@/lib/prisma";
-import { getAuth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
-//Update user cart
+// Update user cart
 export async function POST(request) {
   try {
-    const { userId } = getAuth(request);
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { cart } = await request.json();
 
-    //Save the cart to the user Object
     await prisma.user.update({
-      where: { id: userId },
-      data: { cart: cart },
+      where: { id: session.user.id },
+      data: { cart },
     });
+
     return NextResponse.json({ message: "Cart Updated" });
   } catch (error) {
     console.error(error);
@@ -20,12 +26,17 @@ export async function POST(request) {
   }
 }
 
-//Get user cart
-export async function GET(request) {
+// Get user cart
+export async function GET() {
   try {
-    const { userId } = getAuth(request);
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const user = await prisma.user.findUnique({
-      where: { id: userId },
+      where: { id: session.user.id },
     });
 
     return NextResponse.json({ cart: user.cart });
