@@ -1,5 +1,3 @@
-"use client";
-
 import { assets } from "@/assets/assets";
 import { useTheme } from "next-themes";
 import Image from "next/image";
@@ -9,11 +7,9 @@ import { useEffect, useState } from "react";
 const Footer = () => {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-
   useEffect(() => {
     setMounted(true);
   }, []);
-
   const IconStroke = "#d97706";
 
   const MailIcon = () => (
@@ -107,7 +103,11 @@ const Footer = () => {
           path: "mailto:info@festovee.com",
           icon: MailIcon,
         },
-        { text: "+91 74044 52903", path: "tel:+917404452903", icon: PhoneIcon },
+        {
+          text: "+91 74044 52903",
+          path: "tel:+917404452903",
+          icon: PhoneIcon,
+        },
         {
           text: "Twitter / X",
           path: "https://x.com/festovee",
@@ -118,31 +118,48 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="bg-linear-to-br from-orange-50 via-white to-orange-100 dark:bg-card shadow-lg dark:shadow-none">
+    <footer
+      className=" bg-linear-to-br from-orange-50 via-white to-orange-100
+            dark:bg-card dark:from-transparent dark:via-transparent dark:to-transparent
+            shadow-lg dark:shadow-none"
+    >
       <hr className="border-border/60" />
 
       <div className="mx-6">
         <div className="max-w-7xl mx-auto">
-          <div className="grid gap-10 py-12 border-b border-border/60 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 text-sm text-muted-foreground">
+          <div
+            className="
+              grid gap-10 py-12 border-b border-border/60
+              grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6
+              text-sm text-muted-foreground
+            "
+          >
+            {/* LOGO */}
             <div className="lg:col-span-2">
               <Link href="/" className="flex items-end text-4xl font-semibold">
-                {mounted && resolvedTheme && (
-                  <Image
-                    src={
-                      resolvedTheme === "dark" ? assets.logoDark : assets.logo
-                    }
-                    alt="Festovee"
-                    className="w-9 h-auto"
-                  />
-                )}
+                <span className="relative inline-flex items-end">
+                  {mounted && resolvedTheme && (
+                    <Image
+                      src={
+                        resolvedTheme === "dark" ? assets.logoDark : assets.logo
+                      }
+                      alt="Festovee"
+                      className="w-9 h-auto"
+                    />
+                  )}
 
-                <span className="text-3xl relative top-1.5">
-                  <span className="text-brand-accent">Fes</span>
-                  <span className="dark:text-[#FBF9F7] text-brand-neutral">
-                    tovee
+                  <span className="text-3xl relative top-1.5">
+                    <span className="text-brand-accent">Fes</span>
+                    <span className="dark:text-[#FBF9F7] text-brand-neutral">
+                      tovee
+                    </span>
+                    <span className="text-brand-accent text-4xl leading-none">
+                      .
+                    </span>
                   </span>
-                  <span className="text-brand-accent text-4xl leading-none">
-                    .
+
+                  <span className="absolute -top-2 -right-2 px-2.5 py-0.5 rounded-full text-xs font-semibold text-white bg-brand-accent">
+                    plus
                   </span>
                 </span>
               </Link>
@@ -153,6 +170,7 @@ const Footer = () => {
               </p>
             </div>
 
+            {/* LINKS */}
             {linkSections.map((section, index) => (
               <div key={index}>
                 <h3 className="font-medium text-slate-800 dark:text-foreground mb-4">

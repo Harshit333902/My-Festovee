@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
@@ -22,7 +23,7 @@ import { useTheme } from "next-themes";
 import { useSession, signIn, signOut } from "next-auth/react";
 
 const Navbar = () => {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const user = session?.user;
 
   const router = useRouter();
@@ -39,7 +40,7 @@ const Navbar = () => {
     <nav className="sticky top-0 z-50 bg-background border-b border-orange-100">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center gap-4 h-16 whitespace-nowrap">
-          {/* LOGO */}
+          {/* ================= LOGO (UNCHANGED) ================= */}
           <Link
             href="/"
             className="relative flex items-end text-4xl font-semibold"
@@ -61,6 +62,7 @@ const Navbar = () => {
               <span className="text-brand-accent text-4xl leading-none">.</span>
             </span>
           </Link>
+          {/* ==================================================== */}
 
           {/* SEARCH */}
           <div className="flex-1 self-center min-w-0 px-4">
@@ -99,10 +101,10 @@ const Navbar = () => {
             )}
           </Link>
 
-          {/* USER */}
-          {!user ? (
+          {/* ================= AUTH SECTION ================= */}
+          {status !== "authenticated" ? (
             <Button
-              onClick={() => signIn()}
+              onClick={() => router.push("/auth/login")}
               size="sm"
               className="
                 bg-primary text-white
@@ -110,7 +112,7 @@ const Navbar = () => {
                 active:bg-[#c2410c]
                 rounded-full
                 transition
-                hover:scale-103 active:scale-95
+                hover:scale-105 active:scale-95
               "
             >
               Login
@@ -118,8 +120,8 @@ const Navbar = () => {
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  {user.image ? (
+                <Button variant="ghost" size="icon" className="rounded-full">
+                  {user?.image ? (
                     <Image
                       src={user.image}
                       alt={user.name || "User"}
@@ -133,16 +135,38 @@ const Navbar = () => {
                 </Button>
               </DropdownMenuTrigger>
 
-              <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuContent align="end" className="w-44">
+                <div className="px-3 py-2">
+                  <p className="text-sm font-medium text-foreground">
+                    {user?.name}
+                  </p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {user?.email}
+                  </p>
+                </div>
+
+                <DropdownMenuSeparator />
+
                 <DropdownMenuItem onClick={() => router.push("/orders")}>
                   My Orders
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => signOut()}>
+
+                <DropdownMenuItem onClick={() => router.push("/store")}>
+                  Seller Dashboard
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem
+                  onClick={() => signOut({ callbackUrl: "/" })}
+                  className="text-red-600 focus:text-red-600"
+                >
                   Logout
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+          {/* ================================================== */}
 
           {/* MOBILE MENU */}
           <div className="lg:hidden">
