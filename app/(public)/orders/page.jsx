@@ -1,15 +1,18 @@
 "use client";
+
 import PageTitle from "@/components/PageTitle";
 import { useEffect, useState } from "react";
 import OrderItem from "@/components/OrderItem";
-import { useAuth, useUser } from "@clerk/nextjs";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Loading from "@/components/Loading";
+import { useSession } from "next-auth/react";
+import toast from "react-hot-toast";
 
 export default function Orders() {
-  const { getToken } = useAuth();
-  const { user, isLoaded } = useUser();
+  const { data: session, status } = useSession();
+  const user = session?.user;
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -18,28 +21,25 @@ export default function Orders() {
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const token = await getToken();
-        const { data } = await axios.get("/api/orders", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const { data } = await axios.get("/api/orders");
         setOrders(data.orders);
-        setLoading(false);
       } catch (error) {
         toast.error(error?.response?.data?.error || error.message);
+      } finally {
+        setLoading(false);
       }
     };
-    if (isLoaded) {
-      if (user) {
-        fetchOrders();
-      } else {
-        router.push("/");
-      }
-    }
-  }, [isLoaded, user, getToken, router]);
 
-  if (!isLoaded || loading) {
+    if (status === "authenticated") {
+      fetchOrders();
+    }
+
+    if (status === "unauthenticated") {
+      router.push("/");
+    }
+  }, [status, router]);
+
+  if (status === "loading" || loading) {
     return <Loading />;
   }
 

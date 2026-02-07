@@ -11,12 +11,13 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 
 const AdminSidebar = () => {
-  const { user } = useUser();
+  const { data: session } = useSession();
+  const user = session?.user;
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -39,7 +40,6 @@ const AdminSidebar = () => {
         ${collapsed ? "w-16" : "w-60"}
       `}
     >
-      {/* Collapse Toggle */}
       <Button
         variant="ghost"
         size="icon"
@@ -55,24 +55,24 @@ const AdminSidebar = () => {
         {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
       </Button>
 
-      {/* Admin Info */}
       <div className="flex flex-col items-center gap-3 pt-8 px-3">
-        <Image
-          src={user.imageUrl}
-          alt=""
-          width={56}
-          height={56}
-          className="rounded-full shadow-md"
-        />
+        {user.image && (
+          <Image
+            src={user.image}
+            alt=""
+            width={56}
+            height={56}
+            className="rounded-full shadow-md"
+          />
+        )}
 
         {!collapsed && (
           <p className="text-slate-700 dark:text-foreground font-medium text-sm text-center">
-            {user.fullName}
+            {user.name}
           </p>
         )}
       </div>
 
-      {/* Navigation */}
       <nav className="mt-8 space-y-1">
         {sidebarLinks.map((link, index) => {
           const active = pathname === link.href;

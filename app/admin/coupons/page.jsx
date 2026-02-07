@@ -1,13 +1,14 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
 import { Trash2 } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
 import axios from "axios";
+import { useSession } from "next-auth/react";
 
 export default function AdminCoupons() {
-  const { getToken } = useAuth();
+  const { status } = useSession();
 
   const [coupons, setCoupons] = useState([]);
   const [newCoupon, setNewCoupon] = useState({
@@ -21,10 +22,7 @@ export default function AdminCoupons() {
 
   const fetchCoupons = async () => {
     try {
-      const token = await getToken();
-      const { data } = await axios.get("/api/admin/coupon", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const { data } = await axios.get("/api/admin/coupon");
       setCoupons(data.coupons);
     } catch (error) {
       toast.error(error?.response?.data?.error || error.message);
@@ -34,18 +32,15 @@ export default function AdminCoupons() {
   const handleAddCoupon = async (e) => {
     e.preventDefault();
     try {
-      const token = await getToken();
       const payload = {
         ...newCoupon,
         discount: Number(newCoupon.discount),
         expiresAt: new Date(newCoupon.expiresAt),
       };
 
-      const { data } = await axios.post(
-        "/api/admin/coupon",
-        { coupon: payload },
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
+      const { data } = await axios.post("/api/admin/coupon", {
+        coupon: payload,
+      });
 
       toast.success(data.message);
       await fetchCoupons();
@@ -57,10 +52,7 @@ export default function AdminCoupons() {
   const deleteCoupon = async (code) => {
     if (!window.confirm("Delete this coupon?")) return;
     try {
-      const token = await getToken();
-      await axios.delete(`/api/admin/coupon?code=${code}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await axios.delete(`/api/admin/coupon?code=${code}`);
       await fetchCoupons();
       toast.success("Coupon deleted");
     } catch (error) {
@@ -69,15 +61,16 @@ export default function AdminCoupons() {
   };
 
   useEffect(() => {
-    fetchCoupons();
-  }, []);
+    if (status === "authenticated") {
+      fetchCoupons();
+    }
+  }, [status]);
 
   const inputClass =
     "w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-[#ea8813ff]/30";
 
   return (
     <div className="mb-40 text-slate-500 dark:text-muted-foreground">
-      {/* ---------------- Add Coupon ---------------- */}
       <form
         onSubmit={(e) =>
           toast.promise(handleAddCoupon(e), { loading: "Adding coupon..." })
@@ -134,7 +127,6 @@ export default function AdminCoupons() {
           />
         </label>
 
-        {/* Toggles */}
         <div className="mt-4 space-y-2">
           {[
             ["For New User", "forNewUser"],
@@ -159,7 +151,6 @@ export default function AdminCoupons() {
         </button>
       </form>
 
-      {/* ---------------- List Coupons ---------------- */}
       <div className="mt-14">
         <h2 className="text-2xl text-foreground mb-3">
           List <span className="font-medium">Coupons</span>
@@ -194,7 +185,7 @@ export default function AdminCoupons() {
                   <td className="px-4 py-3">{coupon.description}</td>
                   <td className="px-4 py-3">{coupon.discount}%</td>
                   <td className="px-4 py-3">
-                    {format(coupon.expiresAt, "yyyy-MM-dd")}
+                    {format(new Date(coupon.expiresAt), "yyyy-MM-dd")}
                   </td>
                   <td className="px-4 py-3">
                     {coupon.forNewUser ? "Yes" : "No"}

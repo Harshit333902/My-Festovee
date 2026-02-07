@@ -3,38 +3,38 @@
 import { Star, XIcon } from "lucide-react";
 import React, { useState } from "react";
 import toast from "react-hot-toast";
-import { useAuth } from "@clerk/nextjs";
 import { useDispatch } from "react-redux";
 import axios from "axios";
 import { addRating } from "@/lib/features/rating/ratingSlice";
+import { useSession } from "next-auth/react";
 
 const RatingModal = ({ ratingModal, setRatingModal }) => {
-  const { getToken } = useAuth();
+  const { status } = useSession();
   const dispatch = useDispatch();
 
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState("");
 
   const handleSubmit = async () => {
+    if (status !== "authenticated") {
+      return toast.error("Please login to continue");
+    }
+
     if (rating <= 0 || rating > 5) {
       return toast("Please select a rating");
     }
+
     if (review.length < 5) {
       return toast("Write a short review");
     }
 
     try {
-      const token = await getToken();
-      const { data } = await axios.post(
-        "/api/rating",
-        {
-          productId: ratingModal.productId,
-          orderId: ratingModal.orderId,
-          rating,
-          review,
-        },
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
+      const { data } = await axios.post("/api/rating", {
+        productId: ratingModal.productId,
+        orderId: ratingModal.orderId,
+        rating,
+        review,
+      });
 
       dispatch(addRating(data.rating));
       toast.success(data.message);
@@ -56,7 +56,6 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
           text-foreground
         "
       >
-        {/* Close */}
         <button
           onClick={() => setRatingModal(null)}
           className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition"
@@ -66,7 +65,6 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
 
         <h2 className="text-xl font-medium mb-4 text-center">Rate Product</h2>
 
-        {/* Stars */}
         <div className="flex items-center justify-center mb-4 gap-1">
           {Array.from({ length: 5 }, (_, i) => (
             <Star
@@ -84,7 +82,6 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
           ))}
         </div>
 
-        {/* Review */}
         <textarea
           className="
             w-full rounded-md p-2 mb-4 text-sm
@@ -102,7 +99,6 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
           onChange={(e) => setReview(e.target.value)}
         />
 
-        {/* Submit */}
         <button
           onClick={() =>
             toast.promise(handleSubmit(), { loading: "Submitting..." })

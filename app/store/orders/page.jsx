@@ -1,9 +1,10 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import Loading from "@/components/Loading";
-import { useAuth } from "@clerk/nextjs";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { useSession } from "next-auth/react";
 import {
   Dialog,
   DialogContent,
@@ -12,19 +13,16 @@ import {
 } from "@/components/ui/dialog";
 
 export default function StoreOrders() {
+  const { status } = useSession();
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { getToken } = useAuth();
-
   const fetchOrders = async () => {
     try {
-      const token = await getToken();
-      const { data } = await axios.get("/api/store/orders", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const { data } = await axios.get("/api/store/orders");
       setOrders(data.orders);
     } catch (error) {
       toast.error(error?.response?.data?.error || error.message);
@@ -35,12 +33,7 @@ export default function StoreOrders() {
 
   const updateOrderStatus = async (orderId, status) => {
     try {
-      const token = await getToken();
-      await axios.post(
-        "/api/store/orders",
-        { orderId, status },
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
+      await axios.post("/api/store/orders", { orderId, status });
       setOrders((prev) =>
         prev.map((order) =>
           order.id === orderId ? { ...order, status } : order,
@@ -53,10 +46,16 @@ export default function StoreOrders() {
   };
 
   useEffect(() => {
-    fetchOrders();
-  }, []);
+    if (status === "authenticated") {
+      fetchOrders();
+    }
 
-  if (loading) return <Loading />;
+    if (status === "unauthenticated") {
+      setLoading(false);
+    }
+  }, [status]);
+
+  if (status === "loading" || loading) return <Loading />;
 
   return (
     <>
@@ -146,7 +145,6 @@ export default function StoreOrders() {
         </div>
       )}
 
-      {/* Dialog */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
@@ -173,7 +171,8 @@ export default function StoreOrders() {
                   >
                     <img
                       src={
-                        item.product.images?.[0].src || item.product.images?.[0]
+                        item.product.images?.[0]?.src ||
+                        item.product.images?.[0]
                       }
                       className="w-16 h-16 rounded object-cover"
                     />

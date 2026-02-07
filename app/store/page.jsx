@@ -1,6 +1,6 @@
 "use client";
+
 import Loading from "@/components/Loading";
-import { useAuth } from "@clerk/nextjs";
 import axios from "axios";
 import {
   CircleDollarSignIcon,
@@ -12,9 +12,10 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useSession } from "next-auth/react";
 
 export default function Dashboard() {
-  const { getToken } = useAuth();
+  const { status } = useSession();
   const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || "$";
   const router = useRouter();
 
@@ -37,7 +38,11 @@ export default function Dashboard() {
       value: currency + dashboardData.totalEarnings,
       icon: CircleDollarSignIcon,
     },
-    { title: "Total Orders", value: dashboardData.totalOrders, icon: TagsIcon },
+    {
+      title: "Total Orders",
+      value: dashboardData.totalOrders,
+      icon: TagsIcon,
+    },
     {
       title: "Total Ratings",
       value: dashboardData.ratings.length,
@@ -47,22 +52,26 @@ export default function Dashboard() {
 
   const fetchDashboardData = async () => {
     try {
-      const token = await getToken();
-      const { data } = await axios.get("/api/store/dashboard", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const { data } = await axios.get("/api/store/dashboard");
       setDashboardData(data.dashboardData);
     } catch (error) {
       toast.error(error?.response?.data?.error || error.message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => {
-    fetchDashboardData();
-  }, []);
+    if (status === "authenticated") {
+      fetchDashboardData();
+    }
 
-  if (loading) return <Loading />;
+    if (status === "unauthenticated") {
+      setLoading(false);
+    }
+  }, [status]);
+
+  if (status === "loading" || loading) return <Loading />;
 
   return (
     <div className="mb-28 text-slate-500 dark:text-muted-foreground">
@@ -121,15 +130,15 @@ export default function Dashboard() {
             <div>
               <div className="flex gap-3">
                 <Image
-                  src={review.user.image}
+                  src={review.user?.image || "/avatar.png"}
                   alt=""
                   className="w-10 aspect-square rounded-full"
-                  width={100}
-                  height={100}
+                  width={40}
+                  height={40}
                 />
                 <div>
                   <p className="font-medium text-slate-800 dark:text-foreground">
-                    {review.user.name}
+                    {review.user?.name}
                   </p>
                   <p className="font-light text-slate-500 dark:text-muted-foreground">
                     {new Date(review.createdAt).toDateString()}
@@ -152,18 +161,15 @@ export default function Dashboard() {
                 </p>
 
                 <div className="flex items-center">
-                  {Array(5)
-                    .fill("")
-                    .map((_, index) => (
-                      <StarIcon
-                        key={index}
-                        size={17}
-                        className="text-transparent mt-0.5"
-                        fill={
-                          review.rating >= index + 1 ? "#EAB308" : "#D1D5DB"
-                        }
-                      />
-                    ))}
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <StarIcon
+                      key={i}
+                      size={17}
+                      className="mt-0.5"
+                      fill={review.rating >= i + 1 ? "#EAB308" : "#D1D5DB"}
+                      stroke="none"
+                    />
+                  ))}
                 </div>
               </div>
 

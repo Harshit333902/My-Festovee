@@ -4,12 +4,10 @@ import { PackageIcon, ShoppingCart, Menu } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
-import { useUser, useClerk, UserButton, Protect } from "@clerk/nextjs";
 import { assets } from "@/assets/assets";
 import Image from "next/image";
 import SearchBar from "./SearchBar";
 
-// shadcn
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -21,14 +19,18 @@ import { useEffect, useState } from "react";
 import ThemeToggle from "./theme-toggle";
 import { useTheme } from "next-themes";
 
+import { useSession, signIn, signOut } from "next-auth/react";
+
 const Navbar = () => {
-  const { user } = useUser();
-  const { openSignIn } = useClerk();
+  const { data: session } = useSession();
+  const user = session?.user;
+
   const router = useRouter();
   const cartCount = useSelector((state) => state.cart.total);
 
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -37,7 +39,7 @@ const Navbar = () => {
     <nav className="sticky top-0 z-50 bg-background border-b border-orange-100">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center gap-4 h-16 whitespace-nowrap">
-          {/* LOGO (untouched structure) */}
+          {/* LOGO */}
           <Link
             href="/"
             className="relative flex items-end text-4xl font-semibold"
@@ -58,12 +60,6 @@ const Navbar = () => {
               </span>
               <span className="text-brand-accent text-4xl leading-none">.</span>
             </span>
-
-            <Protect plan="plus">
-              <p className="absolute -top-1 -right-1 px-3 py-0.5 rounded-full text-xs font-semibold text-white bg-brand-accent">
-                plus
-              </p>
-            </Protect>
           </Link>
 
           {/* SEARCH */}
@@ -73,16 +69,16 @@ const Navbar = () => {
 
           {/* DESKTOP LINKS */}
           <div className="hidden lg:flex items-center gap-6 text-sm text-muted-foreground">
-            <Link className="hover:hover:text-brand-accent" href="/">
+            <Link className="hover:text-brand-accent" href="/">
               Home
             </Link>
-            <Link className="hover:hover:text-brand-accent" href="/shop">
+            <Link className="hover:text-brand-accent" href="/shop">
               Shop
             </Link>
-            <Link className="hover:hover:text-brand-accent" href="/">
+            <Link className="hover:text-brand-accent" href="/about">
               About
             </Link>
-            <Link className="hover:hover:text-brand-accent" href="/">
+            <Link className="hover:text-brand-accent" href="/contact">
               Contact
             </Link>
           </div>
@@ -106,7 +102,7 @@ const Navbar = () => {
           {/* USER */}
           {!user ? (
             <Button
-              onClick={openSignIn}
+              onClick={() => signIn()}
               size="sm"
               className="
                 bg-primary text-white
@@ -120,15 +116,32 @@ const Navbar = () => {
               Login
             </Button>
           ) : (
-            <UserButton>
-              <UserButton.MenuItems>
-                <UserButton.Action
-                  labelIcon={<PackageIcon size={16} />}
-                  label="My Orders"
-                  onClick={() => router.push("/orders")}
-                />
-              </UserButton.MenuItems>
-            </UserButton>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  {user.image ? (
+                    <Image
+                      src={user.image}
+                      alt={user.name || "User"}
+                      width={32}
+                      height={32}
+                      className="rounded-full"
+                    />
+                  ) : (
+                    <PackageIcon size={20} />
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuItem onClick={() => router.push("/orders")}>
+                  My Orders
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => signOut()}>
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
 
           {/* MOBILE MENU */}
@@ -138,11 +151,7 @@ const Navbar = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="
-                    text-muted-foreground
-                    hover:text-[#ea8813ff]
-                    hover:bg-primary/10
-                  "
+                  className="text-muted-foreground hover:text-[#ea8813ff]"
                 >
                   <Menu size={22} />
                 </Button>
@@ -155,8 +164,12 @@ const Navbar = () => {
                 <DropdownMenuItem onClick={() => router.push("/shop")}>
                   Shop
                 </DropdownMenuItem>
-                <DropdownMenuItem>About</DropdownMenuItem>
-                <DropdownMenuItem>Contact</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push("/about")}>
+                  About
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push("/contact")}>
+                  Contact
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
