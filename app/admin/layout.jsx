@@ -16,9 +16,9 @@ export default async function RootAdminLayout({ children }) {
   }
 
   const adminEmails = process.env.ADMIN_EMAIL.split(",");
-  const isAdmin = adminEmails.includes(session.user.email);
+  const authAdmin = adminEmails.includes(session.user.email);
 
-  if (!isAdmin) {
+  if (!authAdmin) {
     redirect("/");
   }
 

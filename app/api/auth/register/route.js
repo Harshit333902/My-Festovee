@@ -25,15 +25,17 @@ export async function POST(req) {
 
     await prisma.user.create({
       data: {
+        id: crypto.randomUUID(), // REQUIRED because id has no default
         name,
         email,
         password: hashedPassword,
-        image: "/profile_pic1.jpg",
+        image: "/profile_pic1.jpg", // ✅ DEFAULT IMAGE
       },
     });
 
     return NextResponse.json({ success: true });
   } catch (err) {
+    console.error(err);
     return NextResponse.json({ error: "Registration failed" }, { status: 500 });
   }
 }

@@ -12,16 +12,16 @@ import { useSession } from "next-auth/react";
 const AdminLayout = ({ children }) => {
   const { status } = useSession();
 
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [authAdmin, setauthAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const fetchIsAdmin = async () => {
+  const fetchauthAdmin = async () => {
     try {
       const { data } = await axios.get("/api/admin/is-admin");
-      setIsAdmin(data.isAdmin);
+      setauthAdmin(data.authAdmin);
     } catch (error) {
       console.error(error);
-      setIsAdmin(false);
+      setauthAdmin(false);
     } finally {
       setLoading(false);
     }
@@ -29,7 +29,7 @@ const AdminLayout = ({ children }) => {
 
   useEffect(() => {
     if (status === "authenticated") {
-      fetchIsAdmin();
+      fetchauthAdmin();
     }
 
     if (status === "unauthenticated") {
@@ -41,7 +41,7 @@ const AdminLayout = ({ children }) => {
     return <Loading />;
   }
 
-  return isAdmin ? (
+  return authAdmin ? (
     <div className="flex flex-col h-screen">
       <AdminNavbar />
       <div className="flex flex-1 items-start h-full overflow-y-scroll no-scrollbar">

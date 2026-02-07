@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import ThemeToggle from "./theme-toggle";
 import { useTheme } from "next-themes";
 
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 
 const Navbar = () => {
   const { data: session, status } = useSession();
@@ -146,6 +146,10 @@ const Navbar = () => {
                 </div>
 
                 <DropdownMenuSeparator />
+
+                <DropdownMenuItem onClick={() => router.push("/profile")}>
+                  Profile
+                </DropdownMenuItem>
 
                 <DropdownMenuItem onClick={() => router.push("/orders")}>
                   My Orders

@@ -2,14 +2,14 @@ import prisma from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { isAdmin } from "@/lib/isAdmin";
+import { authAdmin } from "@/lib/authAdmin";
 
 // Toggle store isActive
 export async function POST(request) {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session?.user?.email || !isAdmin(session.user.email)) {
+    if (!session?.user?.email || !authAdmin(session.user.email)) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 

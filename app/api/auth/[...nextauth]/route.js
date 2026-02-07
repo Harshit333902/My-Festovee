@@ -5,6 +5,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 
 import prisma from "@/lib/prisma";
+import { redirect } from "next/navigation";
 
 export const authOptions = {
   adapter: PrismaAdapter(prisma),
@@ -53,6 +54,12 @@ export const authOptions = {
     async session({ session, token }) {
       session.user.id = token.id;
       return session;
+    },
+    async redirect({ url, baseUrl }) {
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      if (url.startsWith(baseUrl)) return url;
+
+      return baseUrl;
     },
   },
 };

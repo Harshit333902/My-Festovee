@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
-// Add new address
-export async function POST() {
+/* ================= ADD NEW ADDRESS ================= */
+export async function POST(request) {
   try {
     const session = await getServerSession(authOptions);
 
@@ -22,7 +22,7 @@ export async function POST() {
     });
 
     return NextResponse.json({
-      newAddress,
+      address: newAddress,
       message: "Address added successfully",
     });
   } catch (error) {
@@ -34,7 +34,7 @@ export async function POST() {
   }
 }
 
-// Get all addresses for the user
+/* ================= GET ALL ADDRESSES ================= */
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
@@ -45,6 +45,7 @@ export async function GET() {
 
     const addresses = await prisma.address.findMany({
       where: { userId: session.user.id },
+      orderBy: { createdAt: "desc" },
     });
 
     return NextResponse.json({ addresses });

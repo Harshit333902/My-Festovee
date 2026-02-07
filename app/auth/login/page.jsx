@@ -23,7 +23,12 @@ export default function LoginPage() {
     if (res?.error) {
       toast.error("Invalid credentials");
     } else {
-      window.location.href = "/";
+      await signIn("credentials", {
+        email,
+        password,
+        redirect: true,
+        callbackUrl: "/",
+      });
     }
   };
 
@@ -64,7 +69,7 @@ export default function LoginPage() {
       <Button
         variant="outline"
         className="w-full"
-        onClick={() => signIn("google")}
+        onClick={() => signIn("google", { callbackUrl: "/" })}
       >
         Continue with Google
       </Button>

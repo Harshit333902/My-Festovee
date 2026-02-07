@@ -2,7 +2,7 @@ import prisma from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { isAdmin } from "@/lib/isAdmin";
+import { authAdmin } from "@/lib/authAdmin";
 
 export async function POST(request) {
   try {
@@ -12,7 +12,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 
-    if (!isAdmin(session.user.email)) {
+    if (!authAdmin(session.user.email)) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 
@@ -51,7 +51,7 @@ export async function GET() {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 
-    if (!isAdmin(session.user.email)) {
+    if (!authAdmin(session.user.email)) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 
