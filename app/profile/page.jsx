@@ -252,7 +252,7 @@ export default function ProfilePage() {
 
           <button
             onClick={() => router.push("/auth/forgot-password")}
-            className="text-xs text-brand-accent hover:underline"
+            className="text-xs text-brand-accent hover:underline ml-4"
           >
             Forgot password?
           </button>

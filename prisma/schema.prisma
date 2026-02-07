@@ -24,12 +24,13 @@ model User {
     createdAt DateTime @default(now())
 
     // Relations
-    ratings     Rating[]
-    Address     Address[]
-    store       Store?
-    buyerOrders Order[]   @relation("BuyerRelation")
-    accounts    Account[]
-    sessions    Session[]
+    ratings             Rating[]
+    Address             Address[]
+    store               Store?
+    buyerOrders         Order[]              @relation("BuyerRelation")
+    accounts            Account[]
+    sessions            Session[]
+    passwordResetTokens PasswordResetToken[]
 }
 
 // Required for creating a Product: name, description, mrp, price, images, category, storeId
@@ -204,4 +205,16 @@ model VerificationToken {
     expires    DateTime
 
     @@unique([identifier, token])
+}
+
+model PasswordResetToken {
+    id        String   @id @default(cuid())
+    token     String   @unique
+    userId    String
+    expiresAt DateTime
+    used      Boolean  @default(false)
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([token])
 }
