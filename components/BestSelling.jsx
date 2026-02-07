@@ -12,7 +12,7 @@ const BestSelling = () => {
       <Title
         title={
           <>
-            <span className="text-[#fbf9f7]">Best</span> <span className="text-brand-accent">Selling</span>
+            <span className="dark:text-[#fbf9f7]">Best</span> <span className="text-brand-accent">Selling</span>
           </>
         }
         description={`Showing ${
