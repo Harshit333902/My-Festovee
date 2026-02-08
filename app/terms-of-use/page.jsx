@@ -3,6 +3,8 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 export default function TermsOfUsePage() {
   return (
@@ -10,6 +12,18 @@ export default function TermsOfUsePage() {
       <div className="max-w-4xl mx-auto px-5 py-12">
         <Card className="border-slate-200 dark:border-border/60 shadow-sm dark:shadow-none">
           <CardHeader>
+            <Link
+              href="/"
+              className="
+      inline-flex items-center gap-2 mb-6
+      text-sm font-medium text-muted-foreground
+      hover:text-[#ea8813ff]
+      transition
+    "
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Home
+            </Link>
             <CardTitle className="text-4xl font-semibold text-slate-900 dark:text-foreground">
               Terms of Use
             </CardTitle>

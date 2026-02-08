@@ -76,8 +76,8 @@ const Footer = () => {
       title: "CUSTOMER POLICIES",
       links: [
         { text: "FAQ", path: "/faq" },
-        { text: "Track Orders", path: "/track-orders" },
-        { text: "Refunds", path: "/refunds" },
+        { text: "Track Orders", path: "#" },
+        { text: "Refunds", path: "#" },
         { text: "Privacy Policy", path: "/privacy-policy" },
         { text: "Terms & Conditions", path: "/terms-and-conditions" },
         { text: "Terms of Use", path: "/terms-of-use" },
@@ -156,10 +156,6 @@ const Footer = () => {
                     <span className="text-brand-accent text-4xl leading-none">
                       .
                     </span>
-                  </span>
-
-                  <span className="absolute -top-2 -right-2 px-2.5 py-0.5 rounded-full text-xs font-semibold text-white bg-brand-accent">
-                    plus
                   </span>
                 </span>
               </Link>

@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 export default function AboutPage() {
   const year = new Date().getFullYear();
@@ -10,6 +12,18 @@ export default function AboutPage() {
       <div className="max-w-6xl mx-auto px-5 py-12">
         {/* ---------------- Hero ---------------- */}
         <section className="max-w-3xl">
+          <Link
+            href="/"
+            className="
+      inline-flex items-center gap-2 mb-6
+      text-sm font-medium text-muted-foreground
+      hover:text-[#ea8813ff]
+      transition
+    "
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home
+          </Link>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-foreground">
             About Festovee
           </h1>

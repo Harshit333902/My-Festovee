@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import React from "react";
 
 export default function CareersPage() {
@@ -8,6 +10,18 @@ export default function CareersPage() {
       <div className="max-w-6xl mx-auto px-5 py-12">
         {/* ---------------- Hero ---------------- */}
         <section className="max-w-3xl">
+          <Link
+            href="/"
+            className="
+      inline-flex items-center gap-2 mb-6
+      text-sm font-medium text-muted-foreground
+      hover:text-[#ea8813ff]
+      transition
+    "
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home
+          </Link>
           <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-slate-800 dark:text-foreground">
             Careers at Festovee
           </h1>

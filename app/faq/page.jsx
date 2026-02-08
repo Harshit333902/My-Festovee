@@ -7,11 +7,25 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 export default function FAQPage() {
   return (
     <main className="min-h-screen bg-slate-50 dark:bg-background text-slate-700 dark:text-foreground">
       <div className="max-w-4xl mx-auto px-5 py-12">
+        <Link
+          href="/"
+          className="
+      inline-flex items-center gap-2 mb-6
+      text-sm font-medium text-muted-foreground
+      hover:text-[#ea8813ff]
+      transition
+    "
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Home
+        </Link>
         <h1 className="text-4xl font-semibold text-slate-900 dark:text-foreground mb-4">
           Frequently Asked Questions
         </h1>

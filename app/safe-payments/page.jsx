@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import React from "react";
 
 export default function SafePaymentsPolicy() {
@@ -13,6 +15,18 @@ export default function SafePaymentsPolicy() {
         text-slate-800 dark:text-foreground
       "
     >
+      <Link
+        href="/"
+        className="
+      inline-flex items-center gap-2 mb-6
+      text-sm font-medium text-muted-foreground
+      hover:text-[#ea8813ff]
+      transition
+    "
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back to Home
+      </Link>
       <div
         className="
           max-w-5xl mx-auto

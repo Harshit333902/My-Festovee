@@ -3,6 +3,8 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 export default function TermsAndConditions() {
   return (
@@ -18,8 +20,20 @@ export default function TermsAndConditions() {
       <div className="max-w-5xl mx-auto">
         <Card className="border-slate-200 dark:border-border/60 shadow-md dark:shadow-none rounded-2xl">
           {/* Header */}
-          <CardHeader className="bg-slate-50 dark:bg-card border-b border-slate-200 dark:border-border/60 text-center">
-            <CardTitle className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-foreground">
+          <CardHeader className="dark:bg-card border-b border-slate-200 dark:border-border/60 text-center">
+            <Link
+              href="/"
+              className="
+      inline-flex items-center gap-2
+      text-sm font-medium text-muted-foreground
+      hover:text-[#ea8813ff]
+      transition
+    "
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Home
+            </Link>
+            <CardTitle className="text-3xl md:text-4xl font-bold text-[#363737] dark:text-foreground">
               Terms & Conditions
             </CardTitle>
 
