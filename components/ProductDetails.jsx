@@ -25,7 +25,12 @@ const ProductDetails = ({ product }) => {
   const [mainImage, setMainImage] = useState(product.images[0]);
 
   const addToCartHandler = () => {
-    dispatch(addToCart({ productId }));
+    dispatch(
+      addToCart({
+        productId,
+        quantity: product.moq,
+      }),
+    );
   };
 
   const averageRating =
@@ -101,19 +106,38 @@ const ProductDetails = ({ product }) => {
         </div>
 
         {/* Price */}
-        <div className="flex items-start my-6 gap-3 text-2xl font-semibold">
-          <p className="text-foreground">
-            {currency}
-            {product.price}
-          </p>
-          <p className="text-xl text-muted-foreground line-through">
-            {currency}
-            {product.mrp}
-          </p>
+        <div className="mt-6">
+          <div className="flex items-end gap-3 text-2xl font-semibold">
+            <p className="text-foreground">
+              {currency}
+              {product.price}
+            </p>
+            <p className="text-xl text-muted-foreground line-through">
+              {currency}
+              {product.mrp}
+            </p>
+          </div>
+
+          {/* MOQ — visually separated */}
+          <div
+            className="
+              mt-2 inline-flex items-center gap-2
+              rounded-md bg-amber-50 dark:bg-muted
+              border border-amber-200 dark:border-border
+              px-3 py-1.5 text-sm
+            "
+          >
+            <span className="font-medium text-amber-700 dark:text-foreground">
+              Minimum order:
+            </span>
+            <span className="font-semibold text-foreground">
+              {product.moq} units
+            </span>
+          </div>
         </div>
 
         {/* Discount */}
-        <div className="flex items-center gap-2 text-brand-accent">
+        <div className="flex items-center gap-2 text-brand-accent mt-4">
           <TagIcon size={14} />
           <p>
             Save{" "}
@@ -155,15 +179,15 @@ const ProductDetails = ({ product }) => {
         {/* Trust Indicators */}
         <div className="flex flex-col gap-4 text-muted-foreground">
           <p className="flex gap-3 items-center">
-            <EarthIcon className="text-muted-foreground" />
+            <EarthIcon />
             Free shipping worldwide
           </p>
           <p className="flex gap-3 items-center">
-            <CreditCardIcon className="text-muted-foreground" />
+            <CreditCardIcon />
             100% Secured Payment
           </p>
           <p className="flex gap-3 items-center">
-            <UserIcon className="text-muted-foreground" />
+            <UserIcon />
             Trusted by top brands
           </p>
         </div>

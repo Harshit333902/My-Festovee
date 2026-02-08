@@ -36,15 +36,18 @@ export default function StoreAddProduct() {
     mrp: "",
     price: "",
     category: "",
+    moq: 1, // ✅ default MOQ
   });
 
   const [loading, setLoading] = useState(false);
   const [aiUsed, setAiUsed] = useState(false);
 
   const onChangeHandler = (e) => {
+    const { name, value } = e.target;
+
     setProductInfo((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value,
+      [name]: name === "moq" ? Math.max(1, Number(value)) : value,
     }));
   };
 
@@ -103,6 +106,7 @@ export default function StoreAddProduct() {
       setLoading(true);
 
       const formData = new FormData();
+
       Object.entries(productInfo).forEach(([k, v]) => formData.append(k, v));
 
       Object.values(images).forEach(
@@ -119,6 +123,7 @@ export default function StoreAddProduct() {
         mrp: "",
         price: "",
         category: "",
+        moq: 1,
       });
 
       setImages({ 1: null, 2: null, 3: null, 4: null });
@@ -221,6 +226,23 @@ export default function StoreAddProduct() {
           />
         </label>
       </div>
+
+      {/* ✅ MOQ FIELD */}
+      <label className="flex flex-col gap-2 my-6">
+        Minimum Order Quantity (MOQ)
+        <input
+          type="number"
+          name="moq"
+          min={1}
+          value={productInfo.moq}
+          onChange={onChangeHandler}
+          className={inputClass}
+          required
+        />
+        <span className="text-xs text-slate-400">
+          Customers must buy at least this many units
+        </span>
+      </label>
 
       <select
         value={productInfo.category}

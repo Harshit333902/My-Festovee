@@ -122,16 +122,27 @@ const OrderSummary = ({ totalPrice, items }) => {
             {addressList.length > 0 && (
               <select
                 className="w-full my-3 p-2 rounded bg-background border border-border outline-none"
-                onChange={(e) =>
-                  setSelectedAddress(addressList[e.target.value])
-                }
+                onChange={(e) => {
+                  const selected = addressList[e.target.value];
+                  if (selected && selected.name) {
+                    setSelectedAddress(selected);
+                  }
+                }}
               >
                 <option value="">Select Address</option>
-                {addressList.map((address, index) => (
-                  <option key={index} value={index}>
-                    {address.name}, {address.city}
-                  </option>
-                ))}
+                {addressList
+                  .filter(
+                    (address) =>
+                      address &&
+                      typeof address === "object" &&
+                      address.name &&
+                      address.city,
+                  )
+                  .map((address, index) => (
+                    <option key={address.id ?? index} value={index}>
+                      {address.name}, {address.city}
+                    </option>
+                  ))}
               </select>
             )}
 

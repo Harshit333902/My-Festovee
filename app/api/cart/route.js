@@ -34,12 +34,30 @@ export async function POST(request) {
     }
 
     const { cart } = await request.json();
-
     await ensureUser(session);
+
+    const productIds = Object.keys(cart || {});
+    const products = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+      select: { id: true, moq: true },
+    });
+
+    const moqMap = Object.fromEntries(products.map((p) => [p.id, p.moq ?? 1]));
+
+    const sanitizedCart = {};
+
+    for (const [productId, qty] of Object.entries(cart || {})) {
+      const moq = moqMap[productId] ?? 1;
+      const quantity = Number(qty);
+
+      if (Number.isInteger(quantity) && quantity >= moq) {
+        sanitizedCart[productId] = quantity;
+      }
+    }
 
     await prisma.user.update({
       where: { id: session.user.id },
-      data: { cart },
+      data: { cart: sanitizedCart },
     });
 
     return NextResponse.json({ message: "Cart Updated" });

@@ -31,6 +31,40 @@ export async function POST(request) {
       );
     }
 
+    // 🛡️ MOQ ENFORCEMENT (CRITICAL)
+    const productIds = items.map((i) => i.id);
+
+    const products = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+      select: { id: true, price: true, storeId: true, moq: true },
+    });
+
+    const productMap = Object.fromEntries(products.map((p) => [p.id, p]));
+
+    for (const item of items) {
+      const product = productMap[item.id];
+
+      if (!product) {
+        return NextResponse.json(
+          { error: "Product not found" },
+          { status: 400 },
+        );
+      }
+
+      const quantity = Number(item.quantity);
+      const moq = product.moq ?? 1;
+
+      if (!Number.isInteger(quantity) || quantity < moq) {
+        return NextResponse.json(
+          {
+            error: `Minimum order quantity for this product is ${moq}`,
+          },
+          { status: 400 },
+        );
+      }
+    }
+
+    // Coupon logic (unchanged)
     let coupon = null;
 
     if (couponCode) {
@@ -59,7 +93,6 @@ export async function POST(request) {
       }
     }
 
-    // Clerk plan check removed — replace with your own membership logic later
     const isPlusMember = false;
 
     if (coupon && coupon.forMember && !isPlusMember) {
@@ -72,18 +105,15 @@ export async function POST(request) {
     const ordersByStore = new Map();
 
     for (const item of items) {
-      const product = await prisma.product.findUnique({
-        where: { id: item.id },
-      });
+      const product = productMap[item.id];
 
-      const storeId = product.storeId;
-
-      if (!ordersByStore.has(storeId)) {
-        ordersByStore.set(storeId, []);
+      if (!ordersByStore.has(product.storeId)) {
+        ordersByStore.set(product.storeId, []);
       }
 
-      ordersByStore.get(storeId).push({
-        ...item,
+      ordersByStore.get(product.storeId).push({
+        id: item.id,
+        quantity: item.quantity,
         price: product.price,
       });
     }

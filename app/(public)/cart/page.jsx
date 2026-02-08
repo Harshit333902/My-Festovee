@@ -20,18 +20,27 @@ export default function Cart() {
   const [totalPrice, setTotalPrice] = useState(0);
 
   const createCartArray = () => {
-    setTotalPrice(0);
+    let total = 0;
     const arr = [];
 
-    for (const [key, value] of Object.entries(cartItems)) {
-      const product = products.find((p) => p.id === key);
-      if (product) {
-        arr.push({ ...product, quantity: value });
-        setTotalPrice((prev) => prev + product.price * value);
-      }
+    for (const [productId, rawQty] of Object.entries(cartItems)) {
+      const product = products.find((p) => p.id === productId);
+
+      if (!product) continue;
+
+      // ✅ MOQ CLAMP (critical fix)
+      const safeQuantity = Math.max(Number(rawQty) || 0, product.moq ?? 1);
+
+      arr.push({
+        ...product,
+        quantity: safeQuantity,
+      });
+
+      total += product.price * safeQuantity;
     }
 
     setCartArray(arr);
+    setTotalPrice(total);
   };
 
   const handleDeleteItemFromCart = (productId) => {
@@ -67,9 +76,9 @@ export default function Cart() {
             </thead>
 
             <tbody>
-              {cartArray.map((item, index) => (
+              {cartArray.map((item) => (
                 <tr
-                  key={index}
+                  key={item.id}
                   className="border-b border-border last:border-none"
                 >
                   <td className="flex gap-3 py-4">
@@ -96,6 +105,9 @@ export default function Cart() {
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {item.category}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Min order: {item.moq}
                       </p>
                       <p className="font-medium text-foreground">
                         {currency}

@@ -26,6 +26,7 @@ export async function POST(request) {
     const mrp = Number(formData.get("mrp"));
     const price = Number(formData.get("price"));
     const category = formData.get("category");
+    const moq = Math.max(1, Number(formData.get("moq") || 1));
     const images = formData.getAll("images");
 
     if (
@@ -69,6 +70,7 @@ export async function POST(request) {
         mrp,
         price,
         category,
+        moq,
         images: imagesUrl,
         storeId,
       },
