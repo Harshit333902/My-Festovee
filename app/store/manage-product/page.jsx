@@ -1,15 +1,15 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import Image from "next/image";
 import Loading from "@/components/Loading";
-import { useAuth, useUser } from "@clerk/nextjs";
 import axios from "axios";
 import { Switch } from "@/components/ui/switch";
+import { useSession } from "next-auth/react";
 
 export default function StoreManageProducts() {
-  const { getToken } = useAuth();
-  const { user } = useUser();
+  const { status } = useSession();
   const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || "$";
 
   const [loading, setLoading] = useState(true);
@@ -17,10 +17,7 @@ export default function StoreManageProducts() {
 
   const fetchProducts = async () => {
     try {
-      const token = await getToken();
-      const { data } = await axios.get("/api/store/product", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const { data } = await axios.get("/api/store/product");
       setProducts(
         data.products.sort(
           (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
@@ -28,18 +25,16 @@ export default function StoreManageProducts() {
       );
     } catch (error) {
       toast.error(error?.response?.data?.error || error.message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const toggleStock = async (productId) => {
     try {
-      const token = await getToken();
-      const { data } = await axios.post(
-        "/api/store/stock-toggle",
-        { productId },
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
+      const { data } = await axios.post("/api/store/stock-toggle", {
+        productId,
+      });
 
       setProducts((prev) =>
         prev.map((product) =>
@@ -56,10 +51,16 @@ export default function StoreManageProducts() {
   };
 
   useEffect(() => {
-    if (user) fetchProducts();
-  }, [user]);
+    if (status === "authenticated") {
+      fetchProducts();
+    }
 
-  if (loading) return <Loading />;
+    if (status === "unauthenticated") {
+      setLoading(false);
+    }
+  }, [status]);
+
+  if (status === "loading" || loading) return <Loading />;
 
   return (
     <>
@@ -105,7 +106,7 @@ export default function StoreManageProducts() {
                       height={40}
                       className="p-1 shadow rounded cursor-pointer"
                       src={product.images[0]}
-                      alt=""
+                      alt={product.name}
                     />
                     <span className="text-slate-800 dark:text-foreground">
                       {product.name}
@@ -130,12 +131,10 @@ export default function StoreManageProducts() {
                     checked={product.inStock}
                     onCheckedChange={() =>
                       toast.promise(toggleStock(product.id), {
-                        loading: "Updating data...",
+                        loading: "Updating stock...",
                       })
                     }
-                    className="
-                      data-[state=checked]:bg-brand-accent
-                    "
+                    className="data-[state=checked]:bg-brand-accent"
                   />
                 </td>
               </tr>

@@ -1,12 +1,18 @@
 import prisma from "@/lib/prisma";
 import authSeller from "@/middlewares/authSeller";
-import { getAuth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 export async function POST(request) {
   try {
-    const { userId } = getAuth(request);
-    const storeId = await authSeller(userId);
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "not authorized" }, { status: 401 });
+    }
+
+    const storeId = await authSeller(session.user.id);
 
     if (!storeId) {
       return NextResponse.json({ error: "not authorized" }, { status: 401 });
@@ -29,11 +35,16 @@ export async function POST(request) {
   }
 }
 
-// Get all order for the seller
-export async function GET(request) {
+// Get all orders for the seller
+export async function GET() {
   try {
-    const { userId } = getAuth(request);
-    const storeId = await authSeller(userId);
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "not authorized" }, { status: 401 });
+    }
+
+    const storeId = await authSeller(session.user.id);
 
     if (!storeId) {
       return NextResponse.json({ error: "not authorized" }, { status: 401 });
@@ -46,9 +57,9 @@ export async function GET(request) {
         user: true,
         address: true,
         orderItems: { include: { product: true } },
-        // orderBy: { createdAt: "desc" },
       },
     });
+
     return NextResponse.json({ orders });
   } catch (error) {
     console.error(error);

@@ -1,12 +1,15 @@
 "use client";
+
 import { assets } from "@/assets/assets";
-import { useAuth } from "@clerk/nextjs";
 import axios from "axios";
 import Image from "next/image";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
+import { useSession } from "next-auth/react";
 
 export default function StoreAddProduct() {
+  const { status } = useSession();
+
   const categories = [
     "Electronics",
     "Clothing",
@@ -20,21 +23,29 @@ export default function StoreAddProduct() {
     "Others",
   ];
 
-  const [images, setImages] = useState({ 1: null, 2: null, 3: null, 4: null });
+  const [images, setImages] = useState({
+    1: null,
+    2: null,
+    3: null,
+    4: null,
+  });
+
   const [productInfo, setProductInfo] = useState({
     name: "",
     description: "",
-    mrp: 0,
-    price: 0,
+    mrp: "",
+    price: "",
     category: "",
   });
+
   const [loading, setLoading] = useState(false);
   const [aiUsed, setAiUsed] = useState(false);
 
-  const { getToken } = useAuth();
-
   const onChangeHandler = (e) => {
-    setProductInfo({ ...productInfo, [e.target.name]: e.target.value });
+    setProductInfo((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
 
   const handleImageUpload = async (key, file) => {
@@ -43,23 +54,19 @@ export default function StoreAddProduct() {
     if (key === "1" && file && !aiUsed) {
       const reader = new FileReader();
       reader.readAsDataURL(file);
+
       reader.onloadend = async () => {
-        const base64String = reader.result.split(",")[1];
+        const base64Image = reader.result.split(",")[1];
         const mimeType = file.type;
-        const token = await getToken();
 
         try {
           await toast.promise(
-            axios.post(
-              "/api/store/ai",
-              { base64Image: base64String, mimeType },
-              { headers: { Authorization: `Bearer ${token}` } },
-            ),
+            axios.post("/api/store/ai", { base64Image, mimeType }),
             {
               loading: "Analyzing image with AI...",
               success: (res) => {
                 const data = res.data;
-                if (data.name && data.description) {
+                if (data?.name && data?.description) {
                   setProductInfo((prev) => ({
                     ...prev,
                     name: data.name,
@@ -68,19 +75,26 @@ export default function StoreAddProduct() {
                   setAiUsed(true);
                   return "AI filled product info 🎉";
                 }
-                return "AI could not analyze the image";
+                return "AI could not analyze image";
               },
               error: (err) =>
                 err?.response?.data?.error || "AI analysis failed",
             },
           );
-        } catch {}
+        } catch {
+          /* handled by toast */
+        }
       };
     }
   };
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
+
+    if (status !== "authenticated") {
+      return toast.error("Please login to continue");
+    }
+
     if (!Object.values(images).some(Boolean)) {
       return toast.error("Please upload at least one image");
     }
@@ -95,20 +109,18 @@ export default function StoreAddProduct() {
         (img) => img && formData.append("images", img),
       );
 
-      const token = await getToken();
-      const { data } = await axios.post("/api/store/product", formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const { data } = await axios.post("/api/store/product", formData);
 
       toast.success(data.message);
 
       setProductInfo({
         name: "",
         description: "",
-        mrp: 0,
-        price: 0,
+        mrp: "",
+        price: "",
         category: "",
       });
+
       setImages({ 1: null, 2: null, 3: null, 4: null });
       setAiUsed(false);
     } catch (error) {
@@ -124,7 +136,9 @@ export default function StoreAddProduct() {
   return (
     <form
       onSubmit={(e) =>
-        toast.promise(onSubmitHandler(e), { loading: "Adding Product..." })
+        toast.promise(onSubmitHandler(e), {
+          loading: "Adding Product...",
+        })
       }
       className="mb-28 text-slate-500 dark:text-muted-foreground"
     >
@@ -140,13 +154,7 @@ export default function StoreAddProduct() {
             <Image
               width={300}
               height={300}
-              className="
-                h-15 w-auto
-                rounded
-                border border-slate-200 dark:border-border
-                bg-background dark:bg-muted/40
-                cursor-pointer
-              "
+              className="h-15 w-auto rounded border border-slate-200 dark:border-border bg-background dark:bg-muted/40 cursor-pointer"
               src={
                 images[key]
                   ? URL.createObjectURL(images[key])
@@ -158,8 +166,8 @@ export default function StoreAddProduct() {
               type="file"
               accept="image/*"
               id={`images${key}`}
-              onChange={(e) => handleImageUpload(key, e.target.files[0])}
               hidden
+              onChange={(e) => handleImageUpload(key, e.target.files[0])}
             />
           </label>
         ))}
@@ -171,7 +179,6 @@ export default function StoreAddProduct() {
           name="name"
           value={productInfo.name}
           onChange={onChangeHandler}
-          placeholder="Enter product name"
           className={inputClass}
           required
         />
@@ -184,7 +191,6 @@ export default function StoreAddProduct() {
           value={productInfo.description}
           onChange={onChangeHandler}
           rows={5}
-          placeholder="Enter product description"
           className={`${inputClass} resize-none`}
           required
         />
@@ -192,7 +198,7 @@ export default function StoreAddProduct() {
 
       <div className="flex gap-5">
         <label className="flex flex-col gap-2">
-          Actual Price ($)
+          Actual Price
           <input
             type="number"
             name="mrp"
@@ -204,7 +210,7 @@ export default function StoreAddProduct() {
         </label>
 
         <label className="flex flex-col gap-2">
-          Offer Price ($)
+          Offer Price
           <input
             type="number"
             name="price"
@@ -219,7 +225,10 @@ export default function StoreAddProduct() {
       <select
         value={productInfo.category}
         onChange={(e) =>
-          setProductInfo({ ...productInfo, category: e.target.value })
+          setProductInfo((prev) => ({
+            ...prev,
+            category: e.target.value,
+          }))
         }
         className={`${inputClass} my-6`}
         required
@@ -234,13 +243,7 @@ export default function StoreAddProduct() {
 
       <button
         disabled={loading}
-        className="
-          mt-8 ml-4 px-5 py-1 rounded
-          bg-foreground text-background
-          hover:bg-[#d97706]
-          transition active:scale-95
-          disabled:opacity-60
-        "
+        className="mt-8 ml-4 px-5 py-1 rounded bg-foreground text-background hover:bg-[#d97706] transition active:scale-95 disabled:opacity-60"
       >
         Add Product
       </button>

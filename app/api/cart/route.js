@@ -1,36 +1,74 @@
 import prisma from "@/lib/prisma";
-import { getAuth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
-//Update user cart
+// Ensure user exists (shared helper)
+async function ensureUser(session) {
+  let user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+  });
+
+  if (!user) {
+    user = await prisma.user.create({
+      data: {
+        id: session.user.id,
+        email: session.user.email,
+        name: session.user.name ?? "User",
+        image: session.user.image ?? "/profile_pic1.jpg",
+        cart: {},
+      },
+    });
+  }
+
+  return user;
+}
+
+// Update user cart
 export async function POST(request) {
   try {
-    const { userId } = getAuth(request);
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { cart } = await request.json();
 
-    //Save the cart to the user Object
+    await ensureUser(session);
+
     await prisma.user.update({
-      where: { id: userId },
-      data: { cart: cart },
+      where: { id: session.user.id },
+      data: { cart },
     });
+
     return NextResponse.json({ message: "Cart Updated" });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json(
+      { error: "Failed to update cart" },
+      { status: 400 },
+    );
   }
 }
 
-//Get user cart
-export async function GET(request) {
+// Get user cart
+export async function GET() {
   try {
-    const { userId } = getAuth(request);
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-    });
+    const session = await getServerSession(authOptions);
 
-    return NextResponse.json({ cart: user.cart });
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const user = await ensureUser(session);
+
+    return NextResponse.json({ cart: user.cart ?? {} });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json(
+      { error: "Failed to fetch cart" },
+      { status: 400 },
+    );
   }
 }

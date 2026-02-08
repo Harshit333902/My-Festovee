@@ -1,19 +1,21 @@
 import prisma from "@/lib/prisma";
-import authAdmin from "@/middlewares/authAdmin";
-import { getAuth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authAdmin } from "@/lib/authAdmin";
 
-export async function GET(request) {
+export async function GET() {
   try {
-    const { userId } = getAuth(request);
-    const isAdmin = await authAdmin(userId);
+    const session = await getServerSession(authOptions);
 
-    if (!isAdmin) {
+    if (!session?.user?.email || !authAdmin(session.user.email)) {
       return NextResponse.json({ error: "Not Authorized" }, { status: 401 });
     }
 
     const orders = await prisma.order.count();
     const stores = await prisma.store.count();
+    const products = await prisma.product.count();
+
     const allOrders = await prisma.order.findMany({
       select: {
         createdAt: true,
@@ -21,20 +23,16 @@ export async function GET(request) {
       },
     });
 
-    let totalRevenue = 0;
-    allOrders.forEach((order) => {
-      totalRevenue += order.total;
-    });
+    const totalRevenue = allOrders.reduce((sum, order) => sum + order.total, 0);
 
-    const revenue = totalRevenue.toFixed(2);
-    const products = await prisma.product.count();
     const dashboardData = {
       orders,
       stores,
       products,
-      revenue,
+      revenue: totalRevenue.toFixed(2),
       allOrders,
     };
+
     return NextResponse.json({ dashboardData });
   } catch (error) {
     console.error(error);

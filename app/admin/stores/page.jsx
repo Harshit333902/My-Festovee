@@ -1,40 +1,33 @@
 "use client";
+
 import StoreInfo from "@/components/admin/StoreInfo";
 import Loading from "@/components/Loading";
-import { useAuth, useUser } from "@clerk/nextjs";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Switch } from "@/components/ui/switch";
+import { useSession } from "next-auth/react";
 
 export default function AdminStores() {
-  const { user } = useUser();
-  const { getToken } = useAuth();
+  const { status } = useSession();
 
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStores = async () => {
     try {
-      const token = await getToken();
-      const { data } = await axios.get("/api/admin/stores", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const { data } = await axios.get("/api/admin/stores");
       setStores(data.stores);
     } catch (error) {
       toast.error(error?.response?.data?.error || error.message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const toggleIsActive = async (storeId) => {
     try {
-      const token = await getToken();
-      const { data } = await axios.post(
-        "/api/admin/toggle-store",
-        { storeId },
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
+      const { data } = await axios.post("/api/admin/toggle-store", { storeId });
       await fetchStores();
       toast.success(data.message);
     } catch (error) {
@@ -43,10 +36,16 @@ export default function AdminStores() {
   };
 
   useEffect(() => {
-    if (user) fetchStores();
-  }, [user]);
+    if (status === "authenticated") {
+      fetchStores();
+    }
 
-  if (loading) return <Loading />;
+    if (status === "unauthenticated") {
+      setLoading(false);
+    }
+  }, [status]);
+
+  if (status === "loading" || loading) return <Loading />;
 
   return (
     <div className="text-slate-500 dark:text-muted-foreground mb-28">
@@ -70,10 +69,8 @@ export default function AdminStores() {
                 max-w-4xl
               "
             >
-              {/* Store Info */}
               <StoreInfo store={store} />
 
-              {/* Actions */}
               <div className="flex items-center gap-3 pt-2 flex-wrap">
                 <p className="text-slate-700 dark:text-foreground">Active</p>
 

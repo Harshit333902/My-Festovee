@@ -1,15 +1,16 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import Loading from "../Loading";
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 import SellerNavbar from "./StoreNavbar";
 import SellerSidebar from "./StoreSidebar";
-import { useAuth } from "@clerk/nextjs";
 import axios from "axios";
+import { useSession } from "next-auth/react";
 
 const StoreLayout = ({ children }) => {
-  const { getToken } = useAuth();
+  const { status } = useSession();
 
   const [isSeller, setIsSeller] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -17,28 +18,32 @@ const StoreLayout = ({ children }) => {
 
   const fetchIsSeller = async () => {
     try {
-      const token = await getToken();
-      const { data } = await axios.get("/api/store/is-seller", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const { data } = await axios.get("/api/store/is-seller");
       setIsSeller(data.isSeller);
       setStoreInfo(data.storeInfo);
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      setIsSeller(false);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchIsSeller();
-  }, []);
+    if (status === "authenticated") {
+      fetchIsSeller();
+    }
 
-  return loading ? (
-    <Loading />
-  ) : isSeller ? (
+    if (status === "unauthenticated") {
+      setLoading(false);
+    }
+  }, [status]);
+
+  if (status === "loading" || loading) {
+    return <Loading />;
+  }
+
+  return isSeller ? (
     <div className="flex flex-col h-screen">
       <SellerNavbar />
       <div className="flex flex-1 items-start h-full overflow-y-scroll no-scrollbar">

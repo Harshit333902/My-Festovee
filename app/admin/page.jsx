@@ -1,7 +1,7 @@
 "use client";
+
 import Loading from "@/components/Loading";
 import OrdersAreaChart from "@/components/OrdersAreaChart";
-import { useAuth } from "@clerk/nextjs";
 import axios from "axios";
 import {
   CircleDollarSignIcon,
@@ -12,9 +12,10 @@ import {
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Card, CardContent } from "@/components/ui/card";
+import { useSession } from "next-auth/react";
 
 export default function AdminDashboard() {
-  const { getToken } = useAuth();
+  const { status } = useSession();
   const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || "$";
 
   const [loading, setLoading] = useState(true);
@@ -37,28 +38,36 @@ export default function AdminDashboard() {
       value: currency + dashboardData.revenue,
       icon: CircleDollarSignIcon,
     },
-    { title: "Total Orders", value: dashboardData.orders, icon: TagsIcon },
-    { title: "Total Stores", value: dashboardData.stores, icon: StoreIcon },
+    {
+      title: "Total Orders",
+      value: dashboardData.orders,
+      icon: TagsIcon,
+    },
+    {
+      title: "Total Stores",
+      value: dashboardData.stores,
+      icon: StoreIcon,
+    },
   ];
 
   const fetchDashboardData = async () => {
     try {
-      const token = await getToken();
-      const { data } = await axios.get("/api/admin/dashboard", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const { data } = await axios.get("/api/admin/dashboard");
       setDashboardData(data.dashboardData);
     } catch (error) {
       toast.error(error?.response?.data?.error || error.message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => {
-    fetchDashboardData();
-  }, []);
+    if (status === "authenticated") {
+      fetchDashboardData();
+    }
+  }, [status]);
 
-  if (loading) return <Loading />;
+  if (status === "loading" || loading) return <Loading />;
 
   return (
     <div className="text-slate-500 dark:text-muted-foreground">
@@ -69,7 +78,6 @@ export default function AdminDashboard() {
         </span>
       </h1>
 
-      {/* KPI Cards */}
       <div className="flex flex-wrap gap-5 my-10 mt-4">
         {dashboardCardsData.map((card, index) => (
           <Card key={index} className="border-slate-200 dark:border-border/60">
@@ -83,17 +91,13 @@ export default function AdminDashboard() {
 
               <card.icon
                 size={50}
-                className="
-                  w-11 h-11 p-2.5 rounded-full
-                  bg-muted text-muted-foreground
-                "
+                className="w-11 h-11 p-2.5 rounded-full bg-muted text-muted-foreground"
               />
             </CardContent>
           </Card>
         ))}
       </div>
 
-      {/* Area Chart */}
       <OrdersAreaChart allOrders={dashboardData.allOrders} />
     </div>
   );

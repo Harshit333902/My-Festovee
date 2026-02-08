@@ -1,43 +1,47 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import Loading from "../Loading";
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 import AdminNavbar from "./AdminNavbar";
 import AdminSidebar from "./AdminSidebar";
-import { useAuth, useUser } from "@clerk/nextjs";
 import axios from "axios";
+import { useSession } from "next-auth/react";
 
 const AdminLayout = ({ children }) => {
-  const { user } = useUser();
-  const { getToken } = useAuth();
+  const { status } = useSession();
 
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [authAdmin, setauthAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const fetchIsAdmin = async () => {
+  const fetchauthAdmin = async () => {
     try {
-      const token = await getToken();
-      const { data } = await axios.get("/api/admin/is-admin", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setIsAdmin(data.isAdmin);
+      const { data } = await axios.get("/api/admin/is-admin");
+      setauthAdmin(data.authAdmin);
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      setauthAdmin(false);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (user) {
-      fetchIsAdmin();
+    if (status === "authenticated") {
+      fetchauthAdmin();
     }
-  }, [user]);
 
-  return loading ? (
-    <Loading />
-  ) : isAdmin ? (
+    if (status === "unauthenticated") {
+      setLoading(false);
+    }
+  }, [status]);
+
+  if (status === "loading" || loading) {
+    return <Loading />;
+  }
+
+  return authAdmin ? (
     <div className="flex flex-col h-screen">
       <AdminNavbar />
       <div className="flex flex-1 items-start h-full overflow-y-scroll no-scrollbar">

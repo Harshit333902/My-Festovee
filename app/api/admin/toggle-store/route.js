@@ -1,15 +1,15 @@
 import prisma from "@/lib/prisma";
-import authAdmin from "@/middlewares/authAdmin";
-import { getAuth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authAdmin } from "@/lib/authAdmin";
 
 // Toggle store isActive
 export async function POST(request) {
   try {
-    const { userId } = getAuth(request);
-    const isAdmin = await authAdmin(userId);
+    const session = await getServerSession(authOptions);
 
-    if (!isAdmin) {
+    if (!session?.user?.email || !authAdmin(session.user.email)) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 
@@ -19,8 +19,9 @@ export async function POST(request) {
       return NextResponse.json({ error: "Missing storeId" }, { status: 400 });
     }
 
-    //Find the store
-    const store = await prisma.store.findUnique({ where: { id: storeId } });
+    const store = await prisma.store.findUnique({
+      where: { id: storeId },
+    });
 
     if (!store) {
       return NextResponse.json({ error: "Store not found" }, { status: 400 });

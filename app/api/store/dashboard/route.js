@@ -1,19 +1,31 @@
 import prisma from "@/lib/prisma";
 import authSeller from "@/middlewares/authSeller";
-import { getAuth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 // Get Dashboard Data for seller (total orders, total earnings, total products)
-export async function GET(request) {
+export async function GET() {
   try {
-    const { userId } = getAuth(request);
-    const storeId = await authSeller(userId);
+    const session = await getServerSession(authOptions);
 
-    // Get all orders for seller
-    const orders = await prisma.order.findMany({ where: { storeId } });
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-    // Get all products with rating for seller
-    const products = await prisma.product.findMany({ where: { storeId } });
+    const storeId = await authSeller(session.user.id);
+
+    if (!storeId) {
+      return NextResponse.json({ error: "Not authorized" }, { status: 401 });
+    }
+
+    const orders = await prisma.order.findMany({
+      where: { storeId },
+    });
+
+    const products = await prisma.product.findMany({
+      where: { storeId },
+    });
 
     const ratings = await prisma.rating.findMany({
       where: { productId: { in: products.map((product) => product.id) } },
