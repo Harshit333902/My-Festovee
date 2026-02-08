@@ -108,7 +108,7 @@ export default function Dashboard() {
                 text-slate-400 dark:text-muted-foreground
                 bg-slate-100 dark:bg-muted
               "
-            />
+            /> 
           </div>
         ))}
       </div>
