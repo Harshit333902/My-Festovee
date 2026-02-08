@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import crypto from "crypto";
-import { sendResetPasswordEmail } from "@/lib/mail/sendResendPasswordEmail";
+import { sendResetPasswordEmail } from "@/lib/mail/sendResetPasswordEmail";
 
 export async function POST(req) {
   try {
@@ -13,7 +13,7 @@ export async function POST(req) {
 
     const user = await prisma.user.findUnique({ where: { email } });
 
-    // Security: do not reveal user existence
+    // Security: always respond success
     if (!user) {
       return NextResponse.json({ success: true });
     }

@@ -1,4 +1,6 @@
 import * as React from "react";
+import { EmailHeader } from "./EmailHeader";
+import { EmailFooter } from "./EmailFooter";
 
 export function EmailTemplate({
   title = "New Support Request",
@@ -10,11 +12,12 @@ export function EmailTemplate({
     <div
       style={{
         backgroundColor: "#f8fafc",
-        padding: "32px",
+        padding: "24px",
         fontFamily:
           "Inter, Poppins, system-ui, -apple-system, BlinkMacSystemFont",
         color: "#334155",
       }}
+      className="email-bg"
     >
       {/* Card */}
       <div
@@ -26,48 +29,28 @@ export function EmailTemplate({
           borderRadius: "16px",
           overflow: "hidden",
         }}
+        className="card-bg border-soft"
       >
-        {/* Header */}
+        <EmailHeader />
+
+        {/* Body */}
         <div
           style={{
             padding: "24px",
-            borderBottom: "1px solid #ffedd5",
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
           }}
+          className="text-main"
         >
-          {/* Logo */}
-          <img
-            src="https://res.cloudinary.com/dh9j3przi/image/upload/v1770146438/logo_akkppu.png"
-            alt="Festovee"
-            width="36"
-            height="36"
-            style={{ display: "block" }}
-          />
-
-          {/* Brand Text */}
-          <div style={{ fontSize: "28px", fontWeight: 600 }}>
-            <span style={{ color: "#ea8813ff" }}>Fes</span>
-            <span style={{ color: "#334155" }}>tovee</span>
-            <span style={{ color: "#ea8813ff" }}>.</span>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div style={{ padding: "28px" }}>
           <h2
             style={{
-              margin: "0 0 16px",
-              fontSize: "20px",
+              margin: "0 0 14px",
+              fontSize: "18px",
               fontWeight: 600,
-              color: "#0f172a",
             }}
           >
             {title}
           </h2>
 
-          <p style={{ margin: "0 0 12px", fontSize: "14px" }}>
+          <p style={{ margin: "0 0 8px", fontSize: "14px" }}>
             <strong>Name:</strong> {name}
           </p>
 
@@ -77,29 +60,29 @@ export function EmailTemplate({
 
           <div
             style={{
-              marginTop: "16px",
-              padding: "16px",
-              backgroundColor: "#F9FAFB",
+              marginTop: "14px",
+              padding: "14px",
+              backgroundColor: "#f9fafb",
               border: "1px solid #ffedd5",
               borderRadius: "10px",
               fontSize: "14px",
               lineHeight: "1.6",
-              color: "#475569",
             }}
+            className="border-soft"
           >
             {message}
           </div>
 
           {/* CTA */}
-          <div style={{ marginTop: "24px" }}>
+          <div style={{ marginTop: "20px" }}>
             <a
               href={`mailto:${email}`}
               style={{
                 display: "inline-block",
-                backgroundColor: "#ea8813ff",
+                backgroundColor: "#ea8813",
                 color: "#ffffff",
                 textDecoration: "none",
-                padding: "12px 20px",
+                padding: "12px 18px",
                 borderRadius: "10px",
                 fontSize: "14px",
                 fontWeight: 500,
@@ -110,20 +93,7 @@ export function EmailTemplate({
           </div>
         </div>
 
-        {/* Footer */}
-        <div
-          style={{
-            padding: "20px",
-            borderTop: "1px solid #ffedd5",
-            fontSize: "12px",
-            color: "#64748b",
-            textAlign: "center",
-            backgroundColor: "#fafafa",
-          }}
-        >
-          © {new Date().getFullYear()} Festovee · Support built for growing
-          businesses
-        </div>
+        <EmailFooter />
       </div>
     </div>
   );
