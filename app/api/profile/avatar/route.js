@@ -33,7 +33,7 @@ export async function POST(request) {
       folder: "/avatars",
     });
 
-    // 🔥 Delete old ImageKit avatar (if exists)
+    // Delete old ImageKit avatar (if exists)
     if (user?.imageFileId) {
       try {
         await imagekit.deleteFile(user.imageFileId);

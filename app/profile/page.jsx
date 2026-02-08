@@ -386,13 +386,13 @@ export default function ProfilePage() {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      // 🔥 optimistic UI update (Profile page)
+      // optimistic UI update (Profile page)
       setUser((prev) => ({
         ...prev,
         image: data.image,
       }));
 
-      // 🔥 sync NextAuth session (Navbar updates instantly)
+      // sync NextAuth session (Navbar updates instantly)
       await update({
         image: data.image,
       });

@@ -8,18 +8,27 @@ import {
   TicketPercentIcon,
   ChevronLeft,
   ChevronRight,
+  Loader2,
+  Camera,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSession } from "next-auth/react";
+import axios from "axios";
 
 const AdminSidebar = () => {
-  const { data: session } = useSession();
+  const { data: session, update } = useSession();
   const user = session?.user;
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+
+  const [avatar, setAvatar] = useState(user?.image);
+  const [loading, setLoading] = useState(false);
+
+  const fileInputRef = useRef(null);
+  const rollbackAvatarRef = useRef(user?.image);
 
   if (!user) return null;
 
@@ -29,6 +38,46 @@ const AdminSidebar = () => {
     { name: "Approve Store", href: "/admin/approve", icon: ShieldCheckIcon },
     { name: "Coupons", href: "/admin/coupons", icon: TicketPercentIcon },
   ];
+
+  const handleAvatarClick = () => {
+    if (!loading) {
+      fileInputRef.current?.click();
+    }
+  };
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // optimistic preview
+    const previewUrl = URL.createObjectURL(file);
+    rollbackAvatarRef.current = avatar;
+    setAvatar(previewUrl);
+    setLoading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const { data } = await axios.post("/api/admin/logo", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      setAvatar(data.image);
+
+      // sync next-auth session image
+      await update({
+        image: data.image,
+      });
+    } catch (err) {
+      console.error("Admin avatar upload failed:", err);
+      setAvatar(rollbackAvatarRef.current); // rollback
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <aside
@@ -40,6 +89,7 @@ const AdminSidebar = () => {
         ${collapsed ? "w-16" : "w-60"}
       `}
     >
+      {/* Collapse Toggle */}
       <Button
         variant="ghost"
         size="icon"
@@ -55,16 +105,58 @@ const AdminSidebar = () => {
         {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
       </Button>
 
+      {/* Admin Info */}
       <div className="flex flex-col items-center gap-3 pt-8 px-3">
-        {user.image && (
-          <Image
-            src={user.image}
-            alt=""
-            width={56}
-            height={56}
-            className="rounded-full shadow-md"
-          />
-        )}
+        <div
+          onClick={handleAvatarClick}
+          className="relative cursor-pointer group rounded-full"
+        >
+          {avatar && (
+            <Image
+              src={avatar}
+              alt="Admin avatar"
+              width={56}
+              height={56}
+              className="rounded-full shadow-md"
+            />
+          )}
+
+          {!loading && (
+            <div
+              className="
+                absolute inset-0
+                rounded-full
+                bg-black/40
+                opacity-0 group-hover:opacity-100
+                flex items-center justify-center
+                transition
+              "
+            >
+              <Camera size={16} className="text-white" />
+            </div>
+          )}
+
+          {loading && (
+            <div
+              className="
+                absolute inset-0
+                rounded-full
+                bg-background/80
+                flex items-center justify-center
+              "
+            >
+              <Loader2 size={18} className="animate-spin" />
+            </div>
+          )}
+        </div>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={handleFileChange}
+        />
 
         {!collapsed && (
           <p className="text-slate-700 dark:text-foreground font-medium text-sm text-center">
@@ -73,6 +165,7 @@ const AdminSidebar = () => {
         )}
       </div>
 
+      {/* Navigation */}
       <nav className="mt-8 space-y-1">
         {sidebarLinks.map((link, index) => {
           const active = pathname === link.href;
