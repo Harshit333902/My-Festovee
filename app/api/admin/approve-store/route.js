@@ -12,7 +12,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 
-    if (!authAdmin(session.user.email)) {
+    if (!(await authAdmin())) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 
@@ -51,7 +51,7 @@ export async function GET() {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 
-    if (!authAdmin(session.user.email)) {
+    if (!(await authAdmin())) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 

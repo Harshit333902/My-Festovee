@@ -57,3 +57,42 @@ export async function GET() {
     );
   }
 }
+
+/* ================= DELETE ADDRESS ================= */
+export async function DELETE(request) {
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const addressId = searchParams.get('id');
+
+    if (!addressId) {
+      return NextResponse.json({ error: "Address ID missing" }, { status: 400 });
+    }
+
+    // make sure user actually owns the address
+    const address = await prisma.address.findUnique({
+      where: { id: addressId },
+    });
+
+    if (!address || address.userId !== session.user.id) {
+      return NextResponse.json({ error: "Not found or not authorized" }, { status: 404 });
+    }
+
+    await prisma.address.delete({
+      where: { id: addressId },
+    });
+
+    return NextResponse.json({ message: "Address deleted successfully" });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json(
+      { error: error.code || error.message },
+      { status: 500 },
+    );
+  }
+}

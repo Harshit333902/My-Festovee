@@ -39,7 +39,7 @@ const AddressModal = ({ setShowAddressModal }) => {
 
     try {
       const { data } = await axios.post("/api/address", { address });
-      dispatch(addAddress(data.newAddress));
+      dispatch(addAddress(data.address));
       toast.success(data.message);
       setShowAddressModal(false);
     } catch (error) {
@@ -53,18 +53,24 @@ const AddressModal = ({ setShowAddressModal }) => {
       onSubmit={(e) =>
         toast.promise(handleSubmit(e), { loading: "Adding Address..." })
       }
-      className="fixed inset-0 z-50 bg-background/60 backdrop-blur h-screen flex items-center justify-center"
+      className="fixed inset-0 z-50 bg-background/60 backdrop-blur h-screen flex items-center justify-center p-4"
     >
-      <div className="flex flex-col gap-5 text-slate-700 w-full max-w-sm mx-6">
-        <h2 className="text-3xl">
-          Add New <span className="font-semibold">Address</span>
+      <div className="flex flex-col gap-5 text-foreground bg-white dark:bg-slate-900 shadow-2xl rounded-2xl p-6 md:p-8 relative w-full max-w-md border border-border">
+        <h2 className="text-2xl">
+          Add New <span className="font-semibold text-orange-500">Address</span>
         </h2>
+
+        <XIcon
+          size={24}
+          className="absolute top-6 right-6 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+          onClick={() => setShowAddressModal(false)}
+        />
 
         <input
           name="name"
           onChange={handleAddressChange}
           value={address.name}
-          className="p-2 px-4 outline-none border border-slate-200 rounded w-full"
+          className="p-2.5 px-4 outline-none border border-slate-200 dark:border-slate-700 bg-background rounded-lg w-full focus:border-orange-500 transition-colors"
           type="text"
           placeholder="Enter your name"
           required
@@ -74,7 +80,7 @@ const AddressModal = ({ setShowAddressModal }) => {
           name="email"
           onChange={handleAddressChange}
           value={address.email}
-          className="p-2 px-4 outline-none border border-slate-200 rounded w-full"
+          className="p-2.5 px-4 outline-none border border-slate-200 dark:border-slate-700 bg-background rounded-lg w-full focus:border-orange-500 transition-colors"
           type="email"
           placeholder="Email address"
           required
@@ -84,9 +90,9 @@ const AddressModal = ({ setShowAddressModal }) => {
           name="street"
           onChange={handleAddressChange}
           value={address.street}
-          className="p-2 px-4 outline-none border border-slate-200 rounded w-full"
+          className="p-2.5 px-4 outline-none border border-slate-200 dark:border-slate-700 bg-background rounded-lg w-full focus:border-orange-500 transition-colors"
           type="text"
-          placeholder="Street"
+          placeholder="Street address"
           required
         />
 
@@ -95,7 +101,7 @@ const AddressModal = ({ setShowAddressModal }) => {
             name="city"
             onChange={handleAddressChange}
             value={address.city}
-            className="p-2 px-4 outline-none border border-slate-200 rounded w-full"
+            className="p-2.5 px-4 outline-none border border-slate-200 dark:border-slate-700 bg-background rounded-lg w-full focus:border-orange-500 transition-colors"
             type="text"
             placeholder="City"
             required
@@ -104,7 +110,7 @@ const AddressModal = ({ setShowAddressModal }) => {
             name="state"
             onChange={handleAddressChange}
             value={address.state}
-            className="p-2 px-4 outline-none border border-slate-200 rounded w-full"
+            className="p-2.5 px-4 outline-none border border-slate-200 dark:border-slate-700 bg-background rounded-lg w-full focus:border-orange-500 transition-colors"
             type="text"
             placeholder="State"
             required
@@ -116,7 +122,7 @@ const AddressModal = ({ setShowAddressModal }) => {
             name="zip"
             onChange={handleAddressChange}
             value={address.zip}
-            className="p-2 px-4 outline-none border border-slate-200 rounded w-full"
+            className="p-2.5 px-4 outline-none border border-slate-200 dark:border-slate-700 bg-background rounded-lg w-full focus:border-orange-500 transition-colors"
             type="number"
             placeholder="Zip code"
             required
@@ -125,7 +131,7 @@ const AddressModal = ({ setShowAddressModal }) => {
             name="country"
             onChange={handleAddressChange}
             value={address.country}
-            className="p-2 px-4 outline-none border border-slate-200 rounded w-full"
+            className="p-2.5 px-4 outline-none border border-slate-200 dark:border-slate-700 bg-background rounded-lg w-full focus:border-orange-500 transition-colors"
             type="text"
             placeholder="Country"
             required
@@ -136,22 +142,16 @@ const AddressModal = ({ setShowAddressModal }) => {
           name="phone"
           onChange={handleAddressChange}
           value={address.phone}
-          className="p-2 px-4 outline-none border border-slate-200 rounded w-full"
+          className="p-2.5 px-4 outline-none border border-slate-200 dark:border-slate-700 bg-background rounded-lg w-full focus:border-orange-500 transition-colors"
           type="text"
-          placeholder="Phone"
+          placeholder="Phone number"
           required
         />
 
-        <button className="bg-slate-800 text-white text-sm font-medium py-2.5 rounded-md hover:bg-slate-900 active:scale-95 transition-all">
+        <button className="bg-orange-500 text-white text-sm font-medium mt-2 py-3 rounded-lg hover:bg-orange-600 active:scale-95 transition-all">
           SAVE ADDRESS
         </button>
       </div>
-
-      <XIcon
-        size={30}
-        className="absolute top-5 right-5 text-slate-500 hover:text-slate-700 cursor-pointer"
-        onClick={() => setShowAddressModal(false)}
-      />
     </form>
   );
 };

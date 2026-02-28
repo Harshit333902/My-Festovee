@@ -1,6 +1,7 @@
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
+import AIAdvisorChat from "@/components/AIAdvisorChat";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -17,6 +18,7 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning>
       <body className={`${outfit.className} antialiased`}>
         <Providers>{children}</Providers>
+        <AIAdvisorChat />
       </body>
     </html>
   );

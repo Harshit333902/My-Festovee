@@ -9,7 +9,7 @@ export async function POST(request) {
   try {
     const session = await getServerSession(authOptions);
 
-    if (!session?.user?.email || !authAdmin(session.user.email)) {
+    if (!session?.user?.email || !(await authAdmin())) {
       return NextResponse.json({ error: "Not authorized" }, { status: 401 });
     }
 

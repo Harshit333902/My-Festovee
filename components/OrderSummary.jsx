@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon, SquarePenIcon, XIcon } from "lucide-react";
+import { PlusIcon, SquarePenIcon, XIcon, Trash2Icon } from "lucide-react";
 import React, { useState } from "react";
 import AddressModal from "./AddressModal";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { fetchCart } from "@/lib/features/cart/cartSlice";
+import { fetchAddress, removeAddress } from "@/lib/features/address/addressSlice";
 import { useSession } from "next-auth/react";
 
 const OrderSummary = ({ totalPrice, items }) => {
@@ -25,6 +26,26 @@ const OrderSummary = ({ totalPrice, items }) => {
   const [coupon, setCoupon] = useState(null);
 
   const isPlusMember = false; // replace later with your own membership logic
+
+  const handleDeleteAddress = async (addressId) => {
+    try {
+      if (selectedAddress?.id === addressId) {
+        setSelectedAddress(null);
+      }
+
+      // Optimistic delete
+      dispatch(removeAddress(addressId));
+
+      await axios.delete(`/api/address?id=${addressId}`);
+      toast.success("Address deleted");
+
+      // Guaranteed sync fallback (especially for HMR issues)
+      dispatch(fetchAddress());
+    } catch (error) {
+      toast.error("Failed to delete address");
+      dispatch(fetchAddress()); // Revert optimistic update if API failed
+    }
+  };
 
   const handleCouponCode = async (e) => {
     e.preventDefault();
@@ -102,57 +123,63 @@ const OrderSummary = ({ totalPrice, items }) => {
         </label>
       </div>
 
-      <div className="my-4 py-4 border-y border-border">
-        <p className="mb-2">Address</p>
+      <div className="my-5 pt-4 border-t border-border">
+        <p className="mb-3 font-medium text-foreground">Delivery Address</p>
 
         {selectedAddress ? (
-          <div className="flex items-center gap-2">
-            <p>
-              {selectedAddress.name}, {selectedAddress.city},{" "}
-              {selectedAddress.state}, {selectedAddress.zip}
-            </p>
+          <div className="flex items-start justify-between p-3.5 border-2 border-orange-500 bg-orange-50/50 dark:bg-orange-500/10 rounded-xl transition-all">
+            <div>
+              <p className="font-medium text-foreground text-sm mb-1">{selectedAddress.name}</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {selectedAddress.street}, {selectedAddress.city} <br />
+                {selectedAddress.state}, {selectedAddress.zip}
+              </p>
+            </div>
             <SquarePenIcon
-              size={16}
-              className="cursor-pointer hover:text-[#ea8813ff]"
+              size={18}
+              className="cursor-pointer text-orange-500 hover:text-orange-600 active:scale-95 transition-all mt-0.5"
               onClick={() => setSelectedAddress(null)}
             />
           </div>
         ) : (
-          <>
+          <div className="flex flex-col gap-3">
             {addressList.length > 0 && (
-              <select
-                className="w-full my-3 p-2 rounded bg-background border border-border outline-none"
-                onChange={(e) => {
-                  const selected = addressList[e.target.value];
-                  if (selected && selected.name) {
-                    setSelectedAddress(selected);
-                  }
-                }}
-              >
-                <option value="">Select Address</option>
+              <div className="flex flex-col gap-2 max-h-52 overflow-y-auto pr-1">
                 {addressList
-                  .filter(
-                    (address) =>
-                      address &&
-                      typeof address === "object" &&
-                      address.name &&
-                      address.city,
-                  )
-                  .map((address, index) => (
-                    <option key={address.id ?? index} value={index}>
-                      {address.name}, {address.city}
-                    </option>
+                  .filter((addr) => addr && addr.name && addr.city)
+                  .map((addr) => (
+                    <div
+                      key={addr.id}
+                      onClick={() => setSelectedAddress(addr)}
+                      className="group relative flex items-start justify-between p-3 border border-border hover:border-orange-500 rounded-xl cursor-pointer transition-all bg-background dark:bg-slate-900/50"
+                    >
+                      <div>
+                        <p className="font-medium text-foreground text-sm mb-0.5">{addr.name}</p>
+                        <p className="text-xs text-muted-foreground line-clamp-1">
+                          {addr.street}, {addr.city} {addr.zip}
+                        </p>
+                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteAddress(addr.id);
+                        }}
+                        className="text-red-400 p-1.5 opacity-0 group-hover:opacity-100 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 rounded-md transition-all active:scale-95"
+                      >
+                        <Trash2Icon size={16} />
+                      </button>
+                    </div>
                   ))}
-              </select>
+              </div>
             )}
 
             <button
               onClick={() => setShowAddressModal(true)}
-              className="flex items-center gap-1 text-foreground hover:text-[#ea8813ff]"
+              className="w-full flex items-center justify-center gap-2 py-3 mt-1 border border-dashed border-orange-400 text-orange-600 dark:text-orange-400 rounded-xl hover:bg-orange-50 dark:hover:bg-orange-500/10 transition-colors font-medium text-sm active:scale-95"
             >
-              Add Address <PlusIcon size={16} />
+              Add New Address <PlusIcon size={16} />
             </button>
-          </>
+          </div>
         )}
       </div>
 
